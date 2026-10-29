@@ -1,6 +1,3 @@
-diagnostics-tests/upstream-differences/src/classic-mixin.gjs(11,43): error TS2508: No base constructor has the specified number of type arguments.
-diagnostics-tests/upstream-differences/src/classic-mixin.gjs(14,3): error TS2345: Argument of type 'typeof ClassicMixin' is not assignable to parameter of type 'abstract new (owner?: Owner | undefined) => HasContext<AnyContext>'.
-  Property '[Context]' is missing in type 'ClassicMixin' but required in type 'HasContext<AnyContext>'.
 diagnostics-tests/upstream-differences/src/curried-component-content.gts(5,28): error TS2345: Argument of type 'Invokable<(named?: PrebindArgs<{ a: string; b?: string | undefined; }, "a"> | undefined) => ComponentReturn<FlattenBlockParams<{}>, unknown>>' is not assignable to parameter of type 'ContentValue'.
 diagnostics-tests/upstream-differences/src/empty-body-close-tag.gts(7,43): error TS7053: Element implicitly has an 'any' type because expression of type '"default"' can't be used to index type 'Required<FlattenBlockParams<{}>>'.
   Property 'default' does not exist on type 'Required<FlattenBlockParams<{}>>'.
@@ -11,10 +8,6 @@ diagnostics-tests/upstream-differences/src/empty-body-close-tag.gts(16,3): error
 diagnostics-tests/upstream-differences/src/expect-error-grouped-tag-parts.gts(7,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/upstream-differences/src/expect-error-grouped-tag-parts.gts(11,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/upstream-differences/src/expect-error-grouped-tag-parts.gts(15,3): error glint2578: Unused '@glint-expect-error' directive.
-diagnostics-tests/upstream-differences/src/jsdoc-extends-expression-heritage.gts(3,29): error TS2769: No overload matches this call.
-  The last overload gave the following error.
-    Argument of type 'typeof ClassicMixin' is not assignable to parameter of type '(...params: any) => any'.
-      Type 'typeof ClassicMixin' provides no match for the signature '(...params: any): any'.
 diagnostics-tests/upstream-differences/src/yield-curried-component-later-line.gts(16,5): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/upstream-differences/src/yield-curried-component-later-line.gts(18,7): error TS2345: Argument of type 'Invokable<(named?: PrebindArgs<{ cell: string; other: number; }, "cell" | "other"> | undefined) => ComponentReturn<FlattenBlockParams<{}>, unknown>>' is not assignable to parameter of type 'typeof Cell'.
   Cannot assign an abstract constructor type to a non-abstract constructor type.
