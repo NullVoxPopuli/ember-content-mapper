@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-04)
+
+* ember-content-mapper 0.5.0 (minor)
+
+#### :rocket: Enhancement
+* `ember-content-mapper`
+  * [#50](https://github.com/NullVoxPopuli/ember-content-mapper/pull/50) Declare .gts and .gjs as default extensions in package.json ([@colinhacks](https://github.com/colinhacks))
+
+#### Committers: 1
+- Colin McDonnell ([@colinhacks](https://github.com/colinhacks))
+
 ## Release (2026-10-30)
 
 * ember-content-mapper 0.4.1 (patch)
