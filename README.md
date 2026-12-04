@@ -22,15 +22,13 @@ Add the mapper to `tsconfig.json`:
 
 ```jsonc
 {
-  "contentMappers": [
-    {
-      "package": "ember-content-mapper",
-      "extensions": [".gts", ".gjs"],
-    },
-  ],
+  "contentMappers": [{ "package": "ember-content-mapper" }],
   "include": ["src"],
 }
 ```
+
+The mapper registers `.gts` and `.gjs` by default on TypeScript 7.1 RC and newer. Older 7.1 builds
+need `"extensions": [".gts", ".gjs"]` in the entry, and setting `extensions` overrides the default.
 
 Type-check:
 
@@ -47,7 +45,6 @@ tsc --noEmit --runExternalCode
   "contentMappers": [
     {
       "package": "ember-content-mapper",
-      "extensions": [".gts", ".gjs"],
       "options": {
         "additionalGlobals": ["t"],
         "additionalSpecialForms": {},
