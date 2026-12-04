@@ -27,8 +27,8 @@ Add the mapper to `tsconfig.json`:
 }
 ```
 
-The mapper handles `.gts` and `.gjs` by default. TypeScript builds before 7.1 RC need them listed in
-`"extensions": [".gts", ".gjs"]`, and a list there overrides the default.
+The mapper registers `.gts` and `.gjs` by default on TypeScript 7.1 RC and newer. Older 7.1 builds
+need `"extensions": [".gts", ".gjs"]` in the entry, and setting `extensions` overrides the default.
 
 Type-check:
 
