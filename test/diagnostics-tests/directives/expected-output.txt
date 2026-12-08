@@ -5,3 +5,10 @@ diagnostics-tests/directives/src/empty-area.gts(5,3): error glint2578: Unused '@
 diagnostics-tests/directives/src/in-element.gts(7,5): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/directives/src/in-element.gts(11,5): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/directives/src/in-element.gts(14,5): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-area.gts(9,13): error TS2339: Property 'childOfElement' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-area.gts(11,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-area.gts(13,16): error TS2339: Property 'argOnLaterLine' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-area.gts(15,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-area.gts(17,13): error TS2339: Property 'childOfDiv' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-area.gts(19,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-area.gts(21,13): error TS2339: Property 'childOfBlock' does not exist on type '{ known: string; }'.
