@@ -12,4 +12,4 @@ diagnostics-tests/directives/src/multi-line-area.gts(15,3): error glint2578: Unu
 diagnostics-tests/directives/src/multi-line-area.gts(17,13): error TS2339: Property 'childOfDiv' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-area.gts(19,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/directives/src/multi-line-area.gts(21,13): error TS2339: Property 'childOfBlock' does not exist on type '{ known: string; }'.
-diagnostics-tests/directives/src/upstream-component-mask.gts(9,14): error TS2339: Property 'unknownReference' does not exist on type 'ComponentA'.
+diagnostics-tests/directives/src/upstream-component-mask.gts(13,14): error TS2339: Property 'unknownReference' does not exist on type 'ComponentA'.
