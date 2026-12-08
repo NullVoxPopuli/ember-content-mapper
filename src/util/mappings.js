@@ -46,6 +46,12 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  *   `@glint-expect-error` directive comment.
  * @property {Region[]} expectNodes
  *   Mapping nodes inside an expect-error area of effect.
+ * @property {Region[]} expectHoles
+ *   Mapping nodes that sit inside an expect-error node but are outside the
+ *   area of effect. Glint tags a node as expected only if it starts on the
+ *   line after the directive, so the children of a multi-line element or
+ *   block on later lines stay untagged even though their tagged parent's
+ *   range contains them.
  * @property {Region[]} ignoreNodes
  *   Mapping nodes inside an ignore/nocheck area of effect.
  */
@@ -159,7 +165,13 @@ export function buildMappings(transformedModule) {
   /** @type {SpanMapping[]} */
   const mappings = [];
   /** @type {DirectiveAnalysis} */
-  const analysis = { scaffolding: [], placeholders: [], expectNodes: [], ignoreNodes: [] };
+  const analysis = {
+    scaffolding: [],
+    placeholders: [],
+    expectNodes: [],
+    expectHoles: [],
+    ignoreNodes: [],
+  };
   const transformed = transformedModule.transformedContents;
 
   /**
@@ -169,8 +181,10 @@ export function buildMappings(transformedModule) {
    *   The recomputed absolute offset of the span in the transformed text.
    * @param {GlimmerASTMappingTree} node
    *   The mapping-tree node to flatten.
+   * @param {boolean} [insideExpect]
+   *   Whether an ancestor of the node is inside an expect-error area.
    */
-  function walk(span, spanVirtualStart, node) {
+  function walk(span, spanVirtualStart, node, insideExpect = false) {
     const virtualStart = spanVirtualStart + node.transformedRange.start;
     const virtualEnd = spanVirtualStart + node.transformedRange.end;
     const originalStart = span.originalStart + node.originalRange.start;
@@ -202,6 +216,7 @@ export function buildMappings(transformedModule) {
     const region = { originalStart, originalEnd, virtualStart, virtualEnd };
 
     const verification = node.codeInformation?.verification;
+    let childInsideExpect = insideExpect;
     if (verification === false) {
       analysis.ignoreNodes.push(region);
     } else if (typeof verification === 'object') {
@@ -215,6 +230,13 @@ export function buildMappings(transformedModule) {
       }
 
       analysis.expectNodes.push(region);
+      childInsideExpect = true;
+    } else if (insideExpect) {
+      // A descendant of an expected node that Glint left untagged: it starts
+      // past the directive's next line. Its own descendants are outside too,
+      // so record only the outermost one.
+      analysis.expectHoles.push(region);
+      childInsideExpect = false;
     }
 
     const children = node.children
@@ -242,7 +264,7 @@ export function buildMappings(transformedModule) {
         pushGapMappings(cursor, childVirtualStart, originalStart, originalLength);
       }
 
-      walk(span, spanVirtualStart, child);
+      walk(span, spanVirtualStart, child, childInsideExpect);
       cursor = Math.max(cursor, childVirtualEnd);
     }
 

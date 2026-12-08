@@ -33,6 +33,45 @@ function mergeRegions(regions) {
 }
 
 /**
+ * Clip an expect-error region at the first hole that starts inside it.
+ *
+ * Glint tags the whole node that starts on a directive's next line, so a
+ * multi-line element or block's range also covers its children on later
+ * lines. Those children are holes: untagged, and outside the directive's area
+ * of effect. In virtual order an element's tag and arguments come before its
+ * children and a block's params before its body, so everything before the
+ * first hole is the next line. Clipping keeps one contiguous range per
+ * directive, which a split would not: TypeScript reports each fragment that
+ * suppressed nothing as a separate unused directive.
+ *
+ * @param {Region} region
+ *   The expect-error region.
+ * @param {number[]} holeStarts
+ *   The virtual starts of the expect holes, sorted ascending.
+ * @returns {Region}
+ *   The region, ending at the first hole after its start.
+ */
+function clipAtFirstHole(region, holeStarts) {
+  let low = 0;
+  let high = holeStarts.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (holeStarts[middle] <= region.virtualStart) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  const holeStart = holeStarts[low];
+  if (holeStart === undefined || holeStart >= region.virtualEnd) {
+    return region;
+  }
+
+  return { ...region, virtualEnd: holeStart };
+}
+
+/**
  * Tracks accepted virtual ranges so that later, lower-priority directives can
  * be clipped around them: TypeScript rejects diagnostic directives whose
  * virtual ranges overlap.
@@ -144,6 +183,7 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
   // never split (a split area would report one unused-directive diagnostic
   // per fragment).
   const reserved = new DisjointRanges();
+  const holeStarts = analysis.expectHoles.map((hole) => hole.virtualStart).sort((a, b) => a - b);
 
   /**
    * @param {Region} region
@@ -173,18 +213,21 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
     }
 
     emit(
-      {
-        originalStart: placeholder.originalStart,
-        originalEnd: placeholder.originalEnd,
-        virtualStart,
-        virtualEnd,
-      },
+      clipAtFirstHole(
+        {
+          originalStart: placeholder.originalStart,
+          originalEnd: placeholder.originalEnd,
+          virtualStart,
+          virtualEnd,
+        },
+        holeStarts,
+      ),
       DiagnosticDirectivePolicy.Expect,
     );
   }
 
   for (const region of mergeRegions(unowned)) {
-    emit(region, DiagnosticDirectivePolicy.Expect);
+    emit(clipAtFirstHole(region, holeStarts), DiagnosticDirectivePolicy.Expect);
   }
 
   // A directive whose area of effect transforms to nothing (the next line is
