@@ -21,3 +21,10 @@ diagnostics-tests/directives/src/multi-line-edges.gts(30,17): error TS2339: Prop
 diagnostics-tests/directives/src/multi-line-edges.gts(33,13): error TS2339: Property 'p6Later' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-edges.gts(37,11): error TS2339: Property 'p7Later' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-edges.gts(48,13): error TS2339: Property 'p9Later' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-tag.gts(13,16): error TS2339: Property 'argLater' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-tag.gts(26,5): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-tag.gts(34,5): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-tag.gts(18,19): error TS2339: Property 'attrLater' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-tag.gts(23,13): error TS2339: Property 'modifierLater' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-tag.gts(28,13): error TS2339: Property 'argValueLater' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-tag.gts(37,12): error TS2339: Property 'paramsLater' does not exist on type 'string'.
