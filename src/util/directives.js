@@ -38,17 +38,18 @@ function mergeRegions(regions) {
  * Glint tags the whole node that starts on a directive's next line, so a
  * multi-line element or block's range also covers its children on later
  * lines. Those children are outside the directive's area of effect: either
- * untagged holes, or the area of a nested directive. In virtual order an element's tag and arguments come before its
- * children and a block's params before its body, so everything before the
- * first hole is the next line. Clipping keeps one contiguous range per
+ * Glint left them untagged, or they start a nested directive's area. In
+ * virtual order an element's tag and arguments come before its children and
+ * a block's params before its body, so everything before the first cut is
+ * the next line. The area ends at the cut and does not resume after it. Clipping keeps one contiguous range per
  * directive, which a split would not: TypeScript reports each fragment that
  * suppressed nothing as a separate unused directive.
  *
  * @param {Region} region
  *   The expect-error region.
  * @param {number[]} cuts
- *   The virtual starts of the expect holes and of each directive's area,
- *   sorted ascending.
+ *   The virtual starts of the untagged descendants of expect nodes and of
+ *   each directive's area, sorted ascending.
  * @returns {Region}
  *   The region, ending at the first cut after its start.
  */
@@ -225,7 +226,7 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
   // A directive nested in a multi-line area starts a new area, so it cuts the
   // enclosing one just as an untagged child does.
   const cuts = [
-    ...analysis.expectHoles.map((hole) => hole.virtualStart),
+    ...analysis.expectUntaggedDescendants.map((node) => node.virtualStart),
     ...areas.map((area) => area.virtualStart),
   ].sort((a, b) => a - b);
 

@@ -46,12 +46,12 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  *   `@glint-expect-error` directive comment.
  * @property {Region[]} expectNodes
  *   Mapping nodes inside an expect-error area of effect.
- * @property {Region[]} expectHoles
- *   Mapping nodes that sit inside an expect-error node but are outside the
- *   area of effect. Glint tags a node as expected only if it starts on the
- *   line after the directive, so the children of a multi-line element or
- *   block on later lines stay untagged even though their tagged parent's
- *   range contains them.
+ * @property {Region[]} expectUntaggedDescendants
+ *   The outermost descendants of `expectNodes` that Glint left untagged.
+ *   Glint tags a node as expected only if it starts on the line after the
+ *   directive, so these start past the directive's area of effect even though
+ *   their tagged ancestor's range contains them. Ignored nodes in between do
+ *   not count.
  * @property {Region[]} ignoreNodes
  *   Mapping nodes inside an ignore/nocheck area of effect.
  */
@@ -169,7 +169,7 @@ export function buildMappings(transformedModule) {
     scaffolding: [],
     placeholders: [],
     expectNodes: [],
-    expectHoles: [],
+    expectUntaggedDescendants: [],
     ignoreNodes: [],
   };
   const transformed = transformedModule.transformedContents;
@@ -235,7 +235,7 @@ export function buildMappings(transformedModule) {
       // A descendant of an expected node that Glint left untagged: it starts
       // past the directive's next line. Its own descendants are outside too,
       // so record only the outermost one.
-      analysis.expectHoles.push(region);
+      analysis.expectUntaggedDescendants.push(region);
       childInsideExpect = false;
     }
 
