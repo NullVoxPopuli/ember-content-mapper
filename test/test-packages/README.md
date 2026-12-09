@@ -75,6 +75,17 @@ a limitation of `@glint/template`'s types:
   curried `Invokable`, and `ContentValue` accepts only `ComponentReturn<{}, any>`. Ember renders
   it. Workaround: invoke the curried value, for example `{{#let (component Comp a="hi") as |C|}}<C />{{/let}}`.
 
+### Expect-error before a tag that shares its first line
+
+`expect-error-grouped-tag-parts.gts` puts a modifier or attribute on the tag's first line, the
+directive's next line, and an argument or attribute on a later line. Glint emits a tag's parts
+grouped, not in source order: a component's arguments, then `...attributes`, attributes and
+modifiers; an element's `...attributes`, attributes and modifiers. The later-line part is
+emitted first, and the mapper ends the directive's area at it, so the next line's error is
+reported and the directive is reported unused. Splitting the area would report each empty
+fragment as unused, because a directive has one virtual range. Workaround: put each argument,
+attribute and modifier on its own line.
+
 ### `Args: Record<string, never>`
 
 `record-string-never-args.gts` invokes a `ComponentLike` and a `TOC`

@@ -63,6 +63,11 @@ Glint's directives work as before:
 - `{{! @glint-ignore }}` suppresses the diagnostics on the next line.
 - `{{! @glint-nocheck }}` suppresses the diagnostics in the whole template.
 
+Known difference: before a multi-line tag whose first line holds an attribute or modifier, such as
+`<Child {{on "click" this.go}}` followed by `@arg={{x}}` on the next line, `@glint-expect-error`
+misses the first line's error and is reported unused. Put each argument, attribute and modifier on
+its own line.
+
 ### Declaration files
 
 A sibling declaration file wins over transforming the module, matching Glint: `counter.gjs` is
