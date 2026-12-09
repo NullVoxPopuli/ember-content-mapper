@@ -21,4 +21,3 @@ diagnostics-tests/directives/src/multi-line-edges.gts(30,17): error TS2339: Prop
 diagnostics-tests/directives/src/multi-line-edges.gts(33,13): error TS2339: Property 'p6Later' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-edges.gts(37,11): error TS2339: Property 'p7Later' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-edges.gts(48,13): error TS2339: Property 'p9Later' does not exist on type '{ known: string; }'.
-diagnostics-tests/directives/src/upstream-component-mask.gts(13,14): error TS2339: Property 'unknownReference' does not exist on type 'ComponentA'.
