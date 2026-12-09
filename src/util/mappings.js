@@ -36,6 +36,9 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  * expect-error area carry a `verification.shouldReport` callback, and each
  * expect-error directive additionally emits a placeholder `// @ts-expect-error`
  * comment node that maps back to the directive comment in the template.
+ * A node with either mark is tagged. `@glint-expect-error` and `@glint-ignore`
+ * tag only nodes that start on the directive's next line, so a multi-line
+ * node's descendants on later lines are untagged, and Glint reports them.
  *
  * @typedef {object} DirectiveAnalysis
  * @property {Region[]} scaffolding
@@ -47,41 +50,38 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  * @property {Region[]} expectNodes
  *   Mapping nodes inside an expect-error area of effect.
  * @property {Region[]} expectUntaggedDescendants
- *   The outermost descendants of `expectNodes` that Glint left untagged.
- *   Glint tags a node as expected only if it starts on the line after the
- *   directive, so these start past the directive's area of effect even though
- *   their tagged ancestor's range contains them. Ignored nodes in between do
- *   not count.
+ *   Untagged nodes inside an expect node's range, such as the later lines of
+ *   a multi-line element. Outermost only. The expect-error area ends at the
+ *   first one.
  * @property {Region[]} ignoreNodes
- *   The parts of mapping nodes inside an ignore/nocheck area of effect that
- *   Glint ignores. Glint ignores a node only if it starts on the line after
- *   the directive, so each node's untagged descendants are cut out of its
- *   range; a nested ignored node contributes its own parts.
+ *   Ignored nodes' ranges minus their untagged descendants. A nested ignored
+ *   node contributes its own parts.
  */
 
 /**
  * Remove the given regions' virtual ranges from a region.
  *
  * @param {Region} region
- *   The region to cut.
- * @param {Region[]} cuts
+ *   The region to subtract from.
+ * @param {Region[]} removed
  *   The regions to remove; they may overlap.
  * @returns {Region[]}
- *   The parts of `region` outside every cut, each keeping its original range.
+ *   The parts of `region` outside every removed region, each keeping its
+ *   original range.
  */
-function subtractRegions(region, cuts) {
+function subtractRegions(region, removed) {
   /** @type {Region[]} */
   const parts = [];
   let cursor = region.virtualStart;
-  for (const cut of cuts.slice().sort((a, b) => a.virtualStart - b.virtualStart)) {
-    if (cut.virtualStart > cursor) {
+  for (const removal of removed.slice().sort((a, b) => a.virtualStart - b.virtualStart)) {
+    if (removal.virtualStart > cursor) {
       parts.push({
         ...region,
         virtualStart: cursor,
-        virtualEnd: Math.min(cut.virtualStart, region.virtualEnd),
+        virtualEnd: Math.min(removal.virtualStart, region.virtualEnd),
       });
     }
-    cursor = Math.max(cursor, cut.virtualEnd);
+    cursor = Math.max(cursor, removal.virtualEnd);
   }
   if (region.virtualEnd > cursor) {
     parts.push({ ...region, virtualStart: cursor, virtualEnd: region.virtualEnd });
@@ -205,7 +205,11 @@ export function buildMappings(transformedModule) {
     expectUntaggedDescendants: [],
     ignoreNodes: [],
   };
-  /** @type {{ region: Region, untagged: Region[] }[]} */
+  /**
+   * Each ignored node with its untagged descendants, subtracted at the end.
+   *
+   * @type {{ region: Region, untagged: Region[] }[]}
+   */
   const ignoreScopes = [];
   const transformed = transformedModule.transformedContents;
 
@@ -217,12 +221,12 @@ export function buildMappings(transformedModule) {
    * @param {GlimmerASTMappingTree} node
    *   The mapping-tree node to flatten.
    * @param {boolean} [insideExpect]
-   *   Whether an ancestor of the node is inside an expect-error area.
-   * @param {Region[][]} [ignoreUntagged]
-   *   The untagged-descendant lists of the ignored ancestors with no untagged
-   *   node between them and this node.
+   *   Whether the nearest non-ignored ancestor is tagged expect-error.
+   * @param {Region[][]} [ignoredAncestorUntagged]
+   *   The untagged-descendant lists of the ignored ancestors still collecting;
+   *   emptied below a non-ignored node.
    */
-  function walk(span, spanVirtualStart, node, insideExpect = false, ignoreUntagged = []) {
+  function walk(span, spanVirtualStart, node, insideExpect = false, ignoredAncestorUntagged = []) {
     const virtualStart = spanVirtualStart + node.transformedRange.start;
     const virtualEnd = spanVirtualStart + node.transformedRange.end;
     const originalStart = span.originalStart + node.originalRange.start;
@@ -255,20 +259,19 @@ export function buildMappings(transformedModule) {
 
     const verification = node.codeInformation?.verification;
     let childInsideExpect = insideExpect;
-    let childIgnoreUntagged = ignoreUntagged;
+    let childIgnoredAncestorUntagged = ignoredAncestorUntagged;
     if (verification === false) {
       /** @type {Region[]} */
       const untagged = [];
       ignoreScopes.push({ region, untagged });
-      childIgnoreUntagged = [...ignoreUntagged, untagged];
+      childIgnoredAncestorUntagged = [...ignoredAncestorUntagged, untagged];
     } else {
-      // A descendant of an ignored node that Glint did not ignore: it starts
-      // past the directive's next line. Record only the outermost one; an
-      // ignored node below it records its own parts.
-      for (const untagged of ignoreUntagged) {
+      // An untagged descendant of each open ignored ancestor. Record only the
+      // outermost; an ignored node below it is collected separately.
+      for (const untagged of ignoredAncestorUntagged) {
         untagged.push(region);
       }
-      childIgnoreUntagged = [];
+      childIgnoredAncestorUntagged = [];
 
       if (typeof verification === 'object') {
         if (virtualText !== originalText && virtualText.startsWith('// @ts-expect-error')) {
@@ -287,9 +290,8 @@ export function buildMappings(transformedModule) {
         analysis.expectNodes.push(region);
         childInsideExpect = true;
       } else if (insideExpect) {
-        // A descendant of an expected node that Glint left untagged: it starts
-        // past the directive's next line. Its own descendants are outside too,
-        // so record only the outermost one.
+        // An untagged descendant of an expect node. Its own descendants are
+        // outside the area too, so record only the outermost.
         analysis.expectUntaggedDescendants.push(region);
         childInsideExpect = false;
       }
@@ -320,7 +322,7 @@ export function buildMappings(transformedModule) {
         pushGapMappings(cursor, childVirtualStart, originalStart, originalLength);
       }
 
-      walk(span, spanVirtualStart, child, childInsideExpect, childIgnoreUntagged);
+      walk(span, spanVirtualStart, child, childInsideExpect, childIgnoredAncestorUntagged);
       cursor = Math.max(cursor, childVirtualEnd);
     }
 

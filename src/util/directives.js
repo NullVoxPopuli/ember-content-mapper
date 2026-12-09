@@ -33,44 +33,40 @@ function mergeRegions(regions) {
 }
 
 /**
- * Clip an expect-error region at the first cut that starts inside it.
+ * End an expect-error area at the first boundary after its start.
  *
- * Glint tags the whole node that starts on a directive's next line, so a
- * multi-line element or block's range also covers its children on later
- * lines. Those children are outside the directive's area of effect: either
- * Glint left them untagged, or they start a nested directive's area. In
- * virtual order an element's tag and arguments come before its children and
- * a block's params before its body, so everything before the first cut is
- * the next line. The area ends at the cut and does not resume after it. Clipping keeps one contiguous range per
- * directive, which a split would not: TypeScript reports each fragment that
- * suppressed nothing as a separate unused directive.
+ * A tagged multi-line node's range spans later lines, which begin at an
+ * untagged descendant or a nested directive's area. In virtual order those
+ * follow the next line, so the area ends at the first boundary. Ending it,
+ * rather than splitting around it, keeps one range per directive: TypeScript
+ * reports each fragment that suppressed nothing as unused (TS2578).
  *
  * @param {Region} region
  *   The expect-error region.
- * @param {number[]} cuts
- *   The virtual starts of the untagged descendants of expect nodes and of
- *   each directive's area, sorted ascending.
+ * @param {number[]} boundaries
+ *   The starts of untagged expect descendants and of every directive's area,
+ *   sorted ascending.
  * @returns {Region}
- *   The region, ending at the first cut after its start.
+ *   The region, ending at the first boundary after its start.
  */
-function clipAtFirstCut(region, cuts) {
+function clipAtBoundary(region, boundaries) {
   let low = 0;
-  let high = cuts.length;
+  let high = boundaries.length;
   while (low < high) {
     const middle = (low + high) >>> 1;
-    if (cuts[middle] <= region.virtualStart) {
+    if (boundaries[middle] <= region.virtualStart) {
       low = middle + 1;
     } else {
       high = middle;
     }
   }
 
-  const cut = cuts[low];
-  if (cut === undefined || cut >= region.virtualEnd) {
+  const boundary = boundaries[low];
+  if (boundary === undefined || boundary >= region.virtualEnd) {
     return region;
   }
 
-  return { ...region, virtualEnd: cut };
+  return { ...region, virtualEnd: boundary };
 }
 
 /**
@@ -223,19 +219,19 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
     });
   }
 
-  // A directive nested in a multi-line area starts a new area, so it cuts the
-  // enclosing one just as an untagged child does.
-  const cuts = [
+  // A nested directive's area also ends the enclosing area, as an untagged
+  // descendant does.
+  const boundaries = [
     ...analysis.expectUntaggedDescendants.map((node) => node.virtualStart),
     ...areas.map((area) => area.virtualStart),
   ].sort((a, b) => a - b);
 
   for (const area of areas) {
-    emit(clipAtFirstCut(area, cuts), DiagnosticDirectivePolicy.Expect);
+    emit(clipAtBoundary(area, boundaries), DiagnosticDirectivePolicy.Expect);
   }
 
   for (const region of mergeRegions(unowned)) {
-    emit(clipAtFirstCut(region, cuts), DiagnosticDirectivePolicy.Expect);
+    emit(clipAtBoundary(region, boundaries), DiagnosticDirectivePolicy.Expect);
   }
 
   // A directive whose area of effect transforms to nothing (the next line is
