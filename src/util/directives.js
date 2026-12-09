@@ -33,12 +33,12 @@ function mergeRegions(regions) {
 }
 
 /**
- * Clip an expect-error region at the first hole that starts inside it.
+ * Clip an expect-error region at the first cut that starts inside it.
  *
  * Glint tags the whole node that starts on a directive's next line, so a
  * multi-line element or block's range also covers its children on later
- * lines. Those children are holes: untagged, and outside the directive's area
- * of effect. In virtual order an element's tag and arguments come before its
+ * lines. Those children are outside the directive's area of effect: either
+ * untagged holes, or the area of a nested directive. In virtual order an element's tag and arguments come before its
  * children and a block's params before its body, so everything before the
  * first hole is the next line. Clipping keeps one contiguous range per
  * directive, which a split would not: TypeScript reports each fragment that
@@ -46,29 +46,30 @@ function mergeRegions(regions) {
  *
  * @param {Region} region
  *   The expect-error region.
- * @param {number[]} holeStarts
- *   The virtual starts of the expect holes, sorted ascending.
+ * @param {number[]} cuts
+ *   The virtual starts of the expect holes and of each directive's area,
+ *   sorted ascending.
  * @returns {Region}
- *   The region, ending at the first hole after its start.
+ *   The region, ending at the first cut after its start.
  */
-function clipAtFirstHole(region, holeStarts) {
+function clipAtFirstCut(region, cuts) {
   let low = 0;
-  let high = holeStarts.length;
+  let high = cuts.length;
   while (low < high) {
     const middle = (low + high) >>> 1;
-    if (holeStarts[middle] <= region.virtualStart) {
+    if (cuts[middle] <= region.virtualStart) {
       low = middle + 1;
     } else {
       high = middle;
     }
   }
 
-  const holeStart = holeStarts[low];
-  if (holeStart === undefined || holeStart >= region.virtualEnd) {
+  const cut = cuts[low];
+  if (cut === undefined || cut >= region.virtualEnd) {
     return region;
   }
 
-  return { ...region, virtualEnd: holeStart };
+  return { ...region, virtualEnd: cut };
 }
 
 /**
@@ -183,7 +184,6 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
   // never split (a split area would report one unused-directive diagnostic
   // per fragment).
   const reserved = new DisjointRanges();
-  const holeStarts = analysis.expectHoles.map((hole) => hole.virtualStart).sort((a, b) => a - b);
 
   /**
    * @param {Region} region
@@ -203,6 +203,8 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
     }
   }
 
+  /** @type {Region[]} */
+  const areas = [];
   for (const [index, nodes] of byPlaceholder) {
     const placeholder = placeholders[index];
     let virtualStart = Infinity;
@@ -212,22 +214,27 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
       virtualEnd = Math.max(virtualEnd, node.virtualEnd);
     }
 
-    emit(
-      clipAtFirstHole(
-        {
-          originalStart: placeholder.originalStart,
-          originalEnd: placeholder.originalEnd,
-          virtualStart,
-          virtualEnd,
-        },
-        holeStarts,
-      ),
-      DiagnosticDirectivePolicy.Expect,
-    );
+    areas.push({
+      originalStart: placeholder.originalStart,
+      originalEnd: placeholder.originalEnd,
+      virtualStart,
+      virtualEnd,
+    });
+  }
+
+  // A directive nested in a multi-line area starts a new area, so it cuts the
+  // enclosing one just as an untagged child does.
+  const cuts = [
+    ...analysis.expectHoles.map((hole) => hole.virtualStart),
+    ...areas.map((area) => area.virtualStart),
+  ].sort((a, b) => a - b);
+
+  for (const area of areas) {
+    emit(clipAtFirstCut(area, cuts), DiagnosticDirectivePolicy.Expect);
   }
 
   for (const region of mergeRegions(unowned)) {
-    emit(clipAtFirstHole(region, holeStarts), DiagnosticDirectivePolicy.Expect);
+    emit(clipAtFirstCut(region, cuts), DiagnosticDirectivePolicy.Expect);
   }
 
   // A directive whose area of effect transforms to nothing (the next line is
