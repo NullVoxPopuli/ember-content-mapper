@@ -75,6 +75,48 @@ a limitation of `@glint/template`'s types:
   curried `Invokable`, and `ContentValue` accepts only `ComponentReturn<{}, any>`. Ember renders
   it. Workaround: invoke the curried value, for example `{{#let (component Comp a="hi") as |C|}}<C />{{/let}}`.
 
+### Expect-error before a tag that shares its first line
+
+`expect-error-grouped-tag-parts.gts` puts a modifier or attribute on the tag's first line, the
+directive's next line, and an argument or attribute on a later line. Glint emits a tag's parts
+grouped, not in source order: a component's arguments, then `...attributes`, attributes and
+modifiers; an element's `...attributes`, attributes and modifiers. The later-line part is
+emitted first, and the mapper ends the directive's area at it. The next line's code after it is
+ignored, so its error is hidden but does not count as the directive's use, and the directive is
+reported unused. A directive has one virtual range, and splitting
+it would report each empty fragment as unused. Extending it past the later-line part hides that
+part's errors instead, and the common layout, a bare `<Child` with every part on a later line,
+would then hide all of them.
+[`multi-line-grouped.gts`](../diagnostics-tests/directives/src/multi-line-grouped.gts) covers
+the layouts that match Glint.
+
+### Block passed to a component without blocks
+
+`expect-error-block-check.gts` passes a block to a component with no `Blocks`, on one line.
+TypeScript 7 reports `TS7053` in Glint's block check, and TypeScript 5 reports nothing, so
+`ember-tsc` reports the directive unused. The directive suppresses it here. TypeScript 7 also
+reports this error without any directive.
+
+### Curried component yielded on a later line
+
+`yield-curried-component-later-line.gts` yields `(component Cell other="x")`, a bad argument, on
+the line after the directive. TypeScript 7 reports the error on that line, so the directive is
+unused. `ember-tsc` suppresses one error under the directive and reports `TS2345` at
+`(component`.
+
+### `{{yield}}` with `to=` on a later line
+
+`yield-to-later-line-invalid.gts` puts `to="bogus"` on a later line. Glint emits `to=` before
+the positional arguments, so the mapper does not end a directive's area at a `to=` block name:
+otherwise the next line's code would fall outside it. The invalid block name is hidden and
+counts as the directive's use. `ember-tsc` reports it and the directive as unused.
+
+### Expect-error over an ignored error
+
+`expect-error-ignored-first-child.gts` puts a `@glint-ignore` inside the next line's element.
+The ignored error counts as the expect-error directive's use, so nothing is reported.
+`ember-tsc` reports the expect-error directive as unused.
+
 ### `Args: Record<string, never>`
 
 `record-string-never-args.gts` invokes a `ComponentLike` and a `TOC`

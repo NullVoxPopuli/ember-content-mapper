@@ -36,6 +36,9 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  * expect-error area carry a `verification.shouldReport` callback, and each
  * expect-error directive additionally emits a placeholder `// @ts-expect-error`
  * comment node that maps back to the directive comment in the template.
+ * A node with either mark is tagged. `@glint-expect-error` and `@glint-ignore`
+ * tag only nodes that start on the directive's next line, so a multi-line
+ * node's descendants on later lines are untagged, and Glint reports them.
  *
  * @typedef {object} DirectiveAnalysis
  * @property {Region[]} scaffolding
@@ -46,9 +49,50 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  *   `@glint-expect-error` directive comment.
  * @property {Region[]} expectNodes
  *   Mapping nodes inside an expect-error area of effect.
+ * @property {Region[]} expectUntaggedDescendants
+ *   Untagged nodes inside an expect node's range, such as the later lines of
+ *   a multi-line element. Outermost only. The expect-error area ends at the
+ *   first one.
+ * @property {Region[]} expectCode
+ *   The parts of expect nodes' virtual ranges not covered by a child, minus
+ *   text that cannot hold a diagnostic (`INERT_CODE`). Volar maps a
+ *   diagnostic through the innermost mapping containing it, so Glint
+ *   suppresses errors here. Each keeps its node's original range.
  * @property {Region[]} ignoreNodes
- *   Mapping nodes inside an ignore/nocheck area of effect.
+ *   Ignored nodes' ranges minus their untagged descendants. A nested ignored
+ *   node contributes its own parts.
  */
+
+/**
+ * Remove the given regions' virtual ranges from a region.
+ *
+ * @param {Region} region
+ *   The region to subtract from.
+ * @param {Region[]} removed
+ *   The regions to remove; they may overlap.
+ * @returns {Region[]}
+ *   The parts of `region` outside every removed region, each keeping its
+ *   original range.
+ */
+function subtractRegions(region, removed) {
+  /** @type {Region[]} */
+  const parts = [];
+  let cursor = region.virtualStart;
+  for (const removal of removed.slice().sort((a, b) => a.virtualStart - b.virtualStart)) {
+    if (removal.virtualStart > cursor) {
+      parts.push({
+        ...region,
+        virtualStart: cursor,
+        virtualEnd: Math.min(removal.virtualStart, region.virtualEnd),
+      });
+    }
+    cursor = Math.max(cursor, removal.virtualEnd);
+  }
+  if (region.virtualEnd > cursor) {
+    parts.push({ ...region, virtualStart: cursor, virtualEnd: region.virtualEnd });
+  }
+  return parts;
+}
 
 /**
  * Compute the SpanMapFeature bitmask for a Volar CodeInformation object.
@@ -132,6 +176,19 @@ function isVolarScaffolding(virtualText) {
 }
 
 /**
+ * Text Glint emits that cannot hold a diagnostic: whitespace, punctuation,
+ * `undefined` (the inline `{{if}}`'s missing branch) and the named-arguments
+ * marker spread.
+ */
+const INERT_CODE = /^(?:[\s{}()[\],;?:]|\bundefined\b|\.\.\.__glintDSL__\.NamedArgsMarker)*$/;
+
+/** A string literal as Glint emits it, such as `"inverse"`. */
+const STRING_LITERAL = /^"(?:[^"\\]|\\.)*"$/;
+
+/** The original text just before the block name of `{{yield to="inverse"}}`. */
+const YIELD_TO = /(?:^|\s)to=$/;
+
+/**
  * Flatten a Glint TransformedModule into non-overlapping TypeScript 7 span
  * mappings.
  *
@@ -159,7 +216,20 @@ export function buildMappings(transformedModule) {
   /** @type {SpanMapping[]} */
   const mappings = [];
   /** @type {DirectiveAnalysis} */
-  const analysis = { scaffolding: [], placeholders: [], expectNodes: [], ignoreNodes: [] };
+  const analysis = {
+    scaffolding: [],
+    placeholders: [],
+    expectNodes: [],
+    expectUntaggedDescendants: [],
+    expectCode: [],
+    ignoreNodes: [],
+  };
+  /**
+   * Each ignored node with its untagged descendants, subtracted at the end.
+   *
+   * @type {{ region: Region, untagged: Region[] }[]}
+   */
+  const ignoreScopes = [];
   const transformed = transformedModule.transformedContents;
 
   /**
@@ -169,8 +239,13 @@ export function buildMappings(transformedModule) {
    *   The recomputed absolute offset of the span in the transformed text.
    * @param {GlimmerASTMappingTree} node
    *   The mapping-tree node to flatten.
+   * @param {boolean} [insideExpect]
+   *   Whether the nearest non-ignored ancestor is tagged expect-error.
+   * @param {Region[][]} [ignoredAncestorUntagged]
+   *   The untagged-descendant lists of the ignored ancestors still collecting;
+   *   emptied below a non-ignored node.
    */
-  function walk(span, spanVirtualStart, node) {
+  function walk(span, spanVirtualStart, node, insideExpect = false, ignoredAncestorUntagged = []) {
     const virtualStart = spanVirtualStart + node.transformedRange.start;
     const virtualEnd = spanVirtualStart + node.transformedRange.end;
     const originalStart = span.originalStart + node.originalRange.start;
@@ -202,26 +277,81 @@ export function buildMappings(transformedModule) {
     const region = { originalStart, originalEnd, virtualStart, virtualEnd };
 
     const verification = node.codeInformation?.verification;
+    let childInsideExpect = insideExpect;
+    let isExpect = false;
+    let childIgnoredAncestorUntagged = ignoredAncestorUntagged;
     if (verification === false) {
-      analysis.ignoreNodes.push(region);
-    } else if (typeof verification === 'object') {
-      if (virtualText !== originalText && virtualText.startsWith('// @ts-expect-error')) {
-        // The placeholder comment Glint emits for an expect-error directive.
-        // Left unsuppressed it would always produce TS2578.
-        analysis.scaffolding.push(region);
-        const statementStart = transformed.indexOf(';', virtualEnd);
-        analysis.placeholders.push({ ...region, statementStart, statementEnd: statementStart + 1 });
-        return;
+      /** @type {Region[]} */
+      const untagged = [];
+      ignoreScopes.push({ region, untagged });
+      childIgnoredAncestorUntagged = ignoredAncestorUntagged.concat([untagged]);
+    } else {
+      // An untagged descendant of each open ignored ancestor. Record only the
+      // outermost; an ignored node below it is collected separately.
+      for (const untagged of ignoredAncestorUntagged) {
+        untagged.push(region);
       }
+      childIgnoredAncestorUntagged = [];
 
-      analysis.expectNodes.push(region);
+      if (typeof verification === 'object') {
+        if (virtualText !== originalText && virtualText.startsWith('// @ts-expect-error')) {
+          // The placeholder comment Glint emits for an expect-error directive.
+          // Left unsuppressed it would always produce TS2578.
+          analysis.scaffolding.push(region);
+          const statementStart = transformed.indexOf(';', virtualEnd);
+          analysis.placeholders.push({
+            ...region,
+            statementStart,
+            statementEnd: statementStart + 1,
+          });
+          return;
+        }
+
+        analysis.expectNodes.push(region);
+        childInsideExpect = true;
+        isExpect = true;
+      } else if (
+        insideExpect &&
+        !(
+          STRING_LITERAL.test(virtualText) &&
+          YIELD_TO.test(
+            span.originalFile.contents.slice(Math.max(0, originalStart - 4), originalStart),
+          )
+        )
+      ) {
+        // An untagged descendant of an expect node. Its own descendants are
+        // outside the area too, so record only the outermost. The block name
+        // of `to="inverse"` on a later line of a `{{yield}}` does not end the
+        // area: Glint emits it before the positional arguments, and the next
+        // line's code would fall outside. Any other string can hold an error.
+        analysis.expectUntaggedDescendants.push(region);
+        childInsideExpect = false;
+      }
     }
 
     const children = node.children
       .slice()
       .sort((a, b) => a.transformedRange.start - b.transformedRange.start);
 
+    /**
+     * @param {number} start
+     *   The start of a part of this node not covered by a child.
+     * @param {number} end
+     *   Its end.
+     */
+    function recordExpectCode(start, end) {
+      if (isExpect && !INERT_CODE.test(transformed.slice(start, end))) {
+        analysis.expectCode.push({
+          originalStart,
+          originalEnd,
+          virtualStart: start,
+          virtualEnd: end,
+        });
+      }
+    }
+
     if (children.length === 0) {
+      recordExpectCode(virtualStart, virtualEnd);
       const kind = virtualText === originalText ? SpanMapKind.Verbatim : SpanMapKind.Atom;
       mappings.push([
         virtualStart,
@@ -239,14 +369,16 @@ export function buildMappings(transformedModule) {
       const childVirtualStart = spanVirtualStart + child.transformedRange.start;
       const childVirtualEnd = spanVirtualStart + child.transformedRange.end;
       if (childVirtualStart > cursor) {
+        recordExpectCode(cursor, childVirtualStart);
         pushGapMappings(cursor, childVirtualStart, originalStart, originalLength);
       }
 
-      walk(span, spanVirtualStart, child);
+      walk(span, spanVirtualStart, child, childInsideExpect, childIgnoredAncestorUntagged);
       cursor = Math.max(cursor, childVirtualEnd);
     }
 
     if (virtualEnd > cursor) {
+      recordExpectCode(cursor, virtualEnd);
       pushGapMappings(cursor, virtualEnd, originalStart, originalLength);
     }
   }
@@ -382,6 +514,12 @@ export function buildMappings(transformedModule) {
 
     disjoint.push(mapping);
     previousEnd = mapping[0] + mapping[1];
+  }
+
+  for (const { region, untagged } of ignoreScopes) {
+    for (const part of subtractRegions(region, untagged)) {
+      analysis.ignoreNodes.push(part);
+    }
   }
 
   return { mappings: disjoint, analysis };

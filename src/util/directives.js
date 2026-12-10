@@ -33,6 +33,43 @@ function mergeRegions(regions) {
 }
 
 /**
+ * End an expect-error area at the first boundary after its start.
+ *
+ * A tagged multi-line node's range spans later lines, which begin at an
+ * untagged descendant or a nested directive's area. In virtual order those
+ * follow the next line, so the area ends at the first boundary. Ending it,
+ * rather than splitting around it, keeps one range per directive: TypeScript
+ * reports each fragment that suppressed nothing as unused (TS2578).
+ *
+ * @param {Region} region
+ *   The expect-error region.
+ * @param {number[]} boundaries
+ *   The starts of untagged expect descendants and of every directive's area,
+ *   sorted ascending.
+ * @returns {Region}
+ *   The region, ending at the first boundary after its start.
+ */
+function clipAtBoundary(region, boundaries) {
+  let low = 0;
+  let high = boundaries.length;
+  while (low < high) {
+    const middle = (low + high) >>> 1;
+    if (boundaries[middle] <= region.virtualStart) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  const boundary = boundaries[low];
+  if (boundary === undefined || boundary >= region.virtualEnd) {
+    return region;
+  }
+
+  return { ...region, virtualEnd: boundary };
+}
+
+/**
  * Tracks accepted virtual ranges so that later, lower-priority directives can
  * be clipped around them: TypeScript rejects diagnostic directives whose
  * virtual ranges overlap.
@@ -163,6 +200,8 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
     }
   }
 
+  /** @type {Region[]} */
+  const areas = [];
   for (const [index, nodes] of byPlaceholder) {
     const placeholder = placeholders[index];
     let virtualStart = Infinity;
@@ -172,19 +211,38 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
       virtualEnd = Math.max(virtualEnd, node.virtualEnd);
     }
 
-    emit(
-      {
-        originalStart: placeholder.originalStart,
-        originalEnd: placeholder.originalEnd,
-        virtualStart,
-        virtualEnd,
-      },
-      DiagnosticDirectivePolicy.Expect,
-    );
+    areas.push({
+      originalStart: placeholder.originalStart,
+      originalEnd: placeholder.originalEnd,
+      virtualStart,
+      virtualEnd,
+    });
+  }
+
+  // A nested directive's area also ends the enclosing area, as an untagged
+  // descendant does.
+  /** @type {number[]} */
+  const boundaries = [];
+  for (const node of analysis.expectUntaggedDescendants) {
+    boundaries.push(node.virtualStart);
+  }
+  for (const area of areas) {
+    boundaries.push(area.virtualStart);
+  }
+  boundaries.sort((a, b) => a - b);
+
+  for (const area of areas) {
+    emit(clipAtBoundary(area, boundaries), DiagnosticDirectivePolicy.Expect);
   }
 
   for (const region of mergeRegions(unowned)) {
-    emit(region, DiagnosticDirectivePolicy.Expect);
+    emit(clipAtBoundary(region, boundaries), DiagnosticDirectivePolicy.Expect);
+  }
+
+  // Code of the next line that Glint emits after a later line's, such as the
+  // block check of `<Child`. Ignore it: an error there does not count as use.
+  for (const region of mergeRegions(analysis.expectCode)) {
+    emit(region, DiagnosticDirectivePolicy.Ignore);
   }
 
   // A directive whose area of effect transforms to nothing (the next line is
