@@ -53,6 +53,11 @@ import { SpanMapFeature, SpanMapKind } from '../constants.js';
  *   Untagged nodes inside an expect node's range, such as the later lines of
  *   a multi-line element. Outermost only. The expect-error area ends at the
  *   first one.
+ * @property {Region[]} expectCode
+ *   The parts of expect nodes' virtual ranges not covered by a child, minus
+ *   text that cannot hold a diagnostic (`INERT_CODE`). Volar maps a
+ *   diagnostic through the innermost mapping containing it, so Glint
+ *   suppresses errors here. Each keeps its node's original range.
  * @property {Region[]} ignoreNodes
  *   Ignored nodes' ranges minus their untagged descendants. A nested ignored
  *   node contributes its own parts.
@@ -171,6 +176,16 @@ function isVolarScaffolding(virtualText) {
 }
 
 /**
+ * Text Glint emits that cannot hold a diagnostic: whitespace, punctuation,
+ * `undefined` (the inline `{{if}}`'s missing branch) and the named-arguments
+ * marker spread.
+ */
+const INERT_CODE = /^(?:[\s{}()[\],;?:]|\bundefined\b|\.\.\.__glintDSL__\.NamedArgsMarker)*$/;
+
+/** A string literal as Glint emits it, such as `"inverse"`. */
+const STRING_LITERAL = /^"(?:[^"\\]|\\.)*"$/;
+
+/**
  * Flatten a Glint TransformedModule into non-overlapping TypeScript 7 span
  * mappings.
  *
@@ -203,6 +218,7 @@ export function buildMappings(transformedModule) {
     placeholders: [],
     expectNodes: [],
     expectUntaggedDescendants: [],
+    expectCode: [],
     ignoreNodes: [],
   };
   /**
@@ -259,6 +275,7 @@ export function buildMappings(transformedModule) {
 
     const verification = node.codeInformation?.verification;
     let childInsideExpect = insideExpect;
+    let isExpect = false;
     let childIgnoredAncestorUntagged = ignoredAncestorUntagged;
     if (verification === false) {
       /** @type {Region[]} */
@@ -289,9 +306,13 @@ export function buildMappings(transformedModule) {
 
         analysis.expectNodes.push(region);
         childInsideExpect = true;
-      } else if (insideExpect) {
+        isExpect = true;
+      } else if (insideExpect && !STRING_LITERAL.test(virtualText)) {
         // An untagged descendant of an expect node. Its own descendants are
-        // outside the area too, so record only the outermost.
+        // outside the area too, so record only the outermost. A string
+        // literal, such as `to="inverse"` on a later line of a `{{yield}}`,
+        // does not end the area: Glint emits it before the positional
+        // arguments, and the next line's code would fall outside.
         analysis.expectUntaggedDescendants.push(region);
         childInsideExpect = false;
       }
@@ -301,7 +322,25 @@ export function buildMappings(transformedModule) {
       .slice()
       .sort((a, b) => a.transformedRange.start - b.transformedRange.start);
 
+    /**
+     * @param {number} start
+     *   The start of a part of this node not covered by a child.
+     * @param {number} end
+     *   Its end.
+     */
+    function recordExpectCode(start, end) {
+      if (isExpect && !INERT_CODE.test(transformed.slice(start, end))) {
+        analysis.expectCode.push({
+          originalStart,
+          originalEnd,
+          virtualStart: start,
+          virtualEnd: end,
+        });
+      }
+    }
+
     if (children.length === 0) {
+      recordExpectCode(virtualStart, virtualEnd);
       const kind = virtualText === originalText ? SpanMapKind.Verbatim : SpanMapKind.Atom;
       mappings.push([
         virtualStart,
@@ -319,6 +358,7 @@ export function buildMappings(transformedModule) {
       const childVirtualStart = spanVirtualStart + child.transformedRange.start;
       const childVirtualEnd = spanVirtualStart + child.transformedRange.end;
       if (childVirtualStart > cursor) {
+        recordExpectCode(cursor, childVirtualStart);
         pushGapMappings(cursor, childVirtualStart, originalStart, originalLength);
       }
 
@@ -327,6 +367,7 @@ export function buildMappings(transformedModule) {
     }
 
     if (virtualEnd > cursor) {
+      recordExpectCode(cursor, virtualEnd);
       pushGapMappings(cursor, virtualEnd, originalStart, originalLength);
     }
   }

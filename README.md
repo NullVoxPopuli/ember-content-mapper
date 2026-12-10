@@ -63,10 +63,11 @@ Glint's directives work as before:
 - `{{! @glint-ignore }}` suppresses the diagnostics on the next line.
 - `{{! @glint-nocheck }}` suppresses the diagnostics in the whole template.
 
-Known difference: before a multi-line tag whose first line holds an attribute or modifier, such as
-`<Child {{on "click" this.go}}` followed by `@arg={{x}}` on the next line, `@glint-expect-error`
-misses the first line's error and is reported unused. Put each argument, attribute and modifier on
-its own line.
+Known difference: before a multi-line tag whose first line holds an attribute or modifier and whose
+later line holds an argument, such as `<Child class={{x}}` followed by `@arg={{y}}`,
+`@glint-expect-error` hides the first line's attribute or modifier errors but is reported unused:
+Glint emits them after the argument, outside the directive's area. Put the directive inside the
+tag instead, on the line before that attribute or modifier.
 
 ### Declaration files
 

@@ -234,6 +234,15 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
     emit(clipAtBoundary(region, boundaries), DiagnosticDirectivePolicy.Expect);
   }
 
+  // Glint emits some of the next line's code after a later line's, such as
+  // the block check of `<Child` after an `@a=` on the line after. The Expect
+  // area above stops before it, so ignore that code instead. It holds no
+  // child, so no later line's error is hidden, and an Ignore range may be
+  // split. An error there does not count as the directive's use.
+  for (const region of mergeRegions(analysis.expectCode)) {
+    emit(region, DiagnosticDirectivePolicy.Ignore);
+  }
+
   // A directive whose area of effect transforms to nothing (the next line is
   // blank, a closing tag, or another directive) owns no nodes, so nothing
   // above reports it. It is unused by definition. Expect a diagnostic on the
