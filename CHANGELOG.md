@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-10)
+
+* ember-content-mapper 0.5.1 (patch)
+
+#### :bug: Bug Fix
+* `ember-content-mapper`
+  * [#52](https://github.com/NullVoxPopuli/ember-content-mapper/pull/52) Limit @glint-expect-error and @glint-ignore to the next line of a multi-line node ([@donaldsonjulia](https://github.com/donaldsonjulia))
+
+#### Committers: 1
+- Julia Donaldson ([@donaldsonjulia](https://github.com/donaldsonjulia))
+
 ## Release (2026-12-04)
 
 * ember-content-mapper 0.5.0 (minor)
