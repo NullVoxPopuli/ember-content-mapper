@@ -2,6 +2,25 @@
 
 ## Release (2026-12-10)
 
+* ember-content-mapper 0.6.0 (minor)
+
+#### :rocket: Enhancement
+* `ember-content-mapper`
+  * [#55](https://github.com/NullVoxPopuli/ember-content-mapper/pull/55) Require @glint/ember-tsc 1.14.6 to report unused @glint-expect-error under noUnusedLocals ([@donaldsonjulia](https://github.com/donaldsonjulia))
+
+#### :bug: Bug Fix
+* `ember-content-mapper`
+  * [#55](https://github.com/NullVoxPopuli/ember-content-mapper/pull/55) Require @glint/ember-tsc 1.14.6 to report unused @glint-expect-error under noUnusedLocals ([@donaldsonjulia](https://github.com/donaldsonjulia))
+
+#### :house: Internal
+* `ember-content-mapper`
+  * [#57](https://github.com/NullVoxPopuli/ember-content-mapper/pull/57) Record undeclared default blocks with a body as a diagnostic Glint drops ([@donaldsonjulia](https://github.com/donaldsonjulia))
+
+#### Committers: 1
+- Julia Donaldson ([@donaldsonjulia](https://github.com/donaldsonjulia))
+
+## Release (2026-12-10)
+
 * ember-content-mapper 0.5.1 (patch)
 
 #### :bug: Bug Fix
