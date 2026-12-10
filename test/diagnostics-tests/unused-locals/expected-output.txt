@@ -4,3 +4,6 @@ diagnostics-tests/unused-locals/src/nested.gts(6,5): error glint2578: Unused '@g
 diagnostics-tests/unused-locals/src/reads.gts(11,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/unused-locals/src/reads.gts(13,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/unused-locals/src/reads.gts(15,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/unused-locals/src/scanner.gts(28,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/unused-locals/src/two-templates.gjs(3,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/unused-locals/src/two-templates.gjs(9,3): error glint2578: Unused '@glint-expect-error' directive.

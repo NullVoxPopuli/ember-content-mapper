@@ -106,6 +106,20 @@ test('pull diagnostics map to the template position', async () => {
   });
 });
 
+test('pull diagnostics report no unused element bindings', async () => {
+  // Glint binds every element to `__glintY__` and reads it only for
+  // attributes, modifiers and block params. A binding left in the output
+  // would surface as an unused-variable hint over the whole element.
+  const text = '<template><div></div><div class="a"></div></template>\n';
+  const { uri } = client.open(file('app/templates/application.gts'), text);
+  const result = await client.connection.sendRequest(DocumentDiagnosticRequest.type, {
+    textDocument: { uri },
+  });
+
+  assert.ok(result.kind === 'full');
+  assert.deepEqual(result.items, []);
+});
+
 test('rename from a template edits only verbatim template text', async () => {
   const { uri, text } = client.open(file('app/templates/application.gts'));
   const position = positionOf(text, '<Counter @initial', 1);
