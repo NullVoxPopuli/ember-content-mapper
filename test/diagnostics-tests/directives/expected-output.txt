@@ -38,6 +38,11 @@ diagnostics-tests/directives/src/multi-line-ignore.gts(31,19): error TS2339: Pro
 diagnostics-tests/directives/src/multi-line-ignore.gts(35,11): error TS2339: Property 'p6Later' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-ignore.gts(41,13): error TS2339: Property 'p7Later' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-ignore.gts(54,13): error TS2339: Property 'p9Later' does not exist on type '{ known: string; }'.
+diagnostics-tests/directives/src/multi-line-string.gts(11,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-string.gts(16,3): error glint2578: Unused '@glint-expect-error' directive.
+diagnostics-tests/directives/src/multi-line-string.gts(9,5): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+diagnostics-tests/directives/src/multi-line-string.gts(13,5): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
+diagnostics-tests/directives/src/multi-line-string.gts(18,5): error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
 diagnostics-tests/directives/src/multi-line-tag.gts(13,16): error TS2339: Property 'argLater' does not exist on type '{ known: string; }'.
 diagnostics-tests/directives/src/multi-line-tag.gts(26,5): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/directives/src/multi-line-tag.gts(34,5): error glint2578: Unused '@glint-expect-error' directive.

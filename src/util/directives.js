@@ -221,10 +221,15 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
 
   // A nested directive's area also ends the enclosing area, as an untagged
   // descendant does.
-  const boundaries = [
-    ...analysis.expectUntaggedDescendants.map((node) => node.virtualStart),
-    ...areas.map((area) => area.virtualStart),
-  ].sort((a, b) => a - b);
+  /** @type {number[]} */
+  const boundaries = [];
+  for (const node of analysis.expectUntaggedDescendants) {
+    boundaries.push(node.virtualStart);
+  }
+  for (const area of areas) {
+    boundaries.push(area.virtualStart);
+  }
+  boundaries.sort((a, b) => a - b);
 
   for (const area of areas) {
     emit(clipAtBoundary(area, boundaries), DiagnosticDirectivePolicy.Expect);
@@ -234,11 +239,8 @@ export function buildDiagnosticDirectives(analysis, usedPlaceholders = new Set()
     emit(clipAtBoundary(region, boundaries), DiagnosticDirectivePolicy.Expect);
   }
 
-  // Glint emits some of the next line's code after a later line's, such as
-  // the block check of `<Child` after an `@a=` on the line after. The Expect
-  // area above stops before it, so ignore that code instead. It holds no
-  // child, so no later line's error is hidden, and an Ignore range may be
-  // split. An error there does not count as the directive's use.
+  // Code of the next line that Glint emits after a later line's, such as the
+  // block check of `<Child`. Ignore it: an error there does not count as use.
   for (const region of mergeRegions(analysis.expectCode)) {
     emit(region, DiagnosticDirectivePolicy.Ignore);
   }

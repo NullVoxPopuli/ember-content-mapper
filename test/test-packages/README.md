@@ -107,9 +107,15 @@ unused. `ember-tsc` suppresses one error under the directive and reports `TS2345
 ### `{{yield}}` with `to=` on a later line
 
 `yield-to-later-line-invalid.gts` puts `to="bogus"` on a later line. Glint emits `to=` before
-the positional arguments, so the mapper does not end a directive's area at a string literal:
+the positional arguments, so the mapper does not end a directive's area at a `to=` block name:
 otherwise the next line's code would fall outside it. The invalid block name is hidden and
 counts as the directive's use. `ember-tsc` reports it and the directive as unused.
+
+### Expect-error over an ignored error
+
+`expect-error-ignored-first-child.gts` puts a `@glint-ignore` inside the next line's element.
+The ignored error counts as the expect-error directive's use, so nothing is reported.
+`ember-tsc` reports the expect-error directive as unused.
 
 ### `Args: Record<string, never>`
 

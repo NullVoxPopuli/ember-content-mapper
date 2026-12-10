@@ -185,6 +185,9 @@ const INERT_CODE = /^(?:[\s{}()[\],;?:]|\bundefined\b|\.\.\.__glintDSL__\.NamedA
 /** A string literal as Glint emits it, such as `"inverse"`. */
 const STRING_LITERAL = /^"(?:[^"\\]|\\.)*"$/;
 
+/** The original text just before the block name of `{{yield to="inverse"}}`. */
+const YIELD_TO = /(?:^|\s)to=$/;
+
 /**
  * Flatten a Glint TransformedModule into non-overlapping TypeScript 7 span
  * mappings.
@@ -281,7 +284,7 @@ export function buildMappings(transformedModule) {
       /** @type {Region[]} */
       const untagged = [];
       ignoreScopes.push({ region, untagged });
-      childIgnoredAncestorUntagged = [...ignoredAncestorUntagged, untagged];
+      childIgnoredAncestorUntagged = ignoredAncestorUntagged.concat([untagged]);
     } else {
       // An untagged descendant of each open ignored ancestor. Record only the
       // outermost; an ignored node below it is collected separately.
@@ -307,12 +310,20 @@ export function buildMappings(transformedModule) {
         analysis.expectNodes.push(region);
         childInsideExpect = true;
         isExpect = true;
-      } else if (insideExpect && !STRING_LITERAL.test(virtualText)) {
+      } else if (
+        insideExpect &&
+        !(
+          STRING_LITERAL.test(virtualText) &&
+          YIELD_TO.test(
+            span.originalFile.contents.slice(Math.max(0, originalStart - 4), originalStart),
+          )
+        )
+      ) {
         // An untagged descendant of an expect node. Its own descendants are
-        // outside the area too, so record only the outermost. A string
-        // literal, such as `to="inverse"` on a later line of a `{{yield}}`,
-        // does not end the area: Glint emits it before the positional
-        // arguments, and the next line's code would fall outside.
+        // outside the area too, so record only the outermost. The block name
+        // of `to="inverse"` on a later line of a `{{yield}}` does not end the
+        // area: Glint emits it before the positional arguments, and the next
+        // line's code would fall outside. Any other string can hold an error.
         analysis.expectUntaggedDescendants.push(region);
         childInsideExpect = false;
       }
@@ -506,7 +517,9 @@ export function buildMappings(transformedModule) {
   }
 
   for (const { region, untagged } of ignoreScopes) {
-    analysis.ignoreNodes.push(...subtractRegions(region, untagged));
+    for (const part of subtractRegions(region, untagged)) {
+      analysis.ignoreNodes.push(part);
+    }
   }
 
   return { mappings: disjoint, analysis };
