@@ -152,7 +152,7 @@ tag. Since `7.1.0-dev.20261015.1`
 the tag's type arguments to the call's return type. `Component.extend(Evented)` returns a
 constructor that is not generic in ember-source 7.4 and older. There, `classic-mixin.gjs` reports
 `TS2508: No base constructor has the specified number of type arguments`, and the invocation
-reports `TS2769`. ember-source 7.5.0-beta.1 keeps the constructor generic
+reports `TS2769`. ember-source 7.5.0 keeps the constructor generic
 ([emberjs/ember.js#21727](https://github.com/emberjs/ember.js/pull/21727)). This project uses it,
 so both files have no errors.
 

@@ -105,7 +105,7 @@ upstream report.
   `/** @extends {Component<FooSignature>} */` tag keeps its signature. TypeScript 7 rejects the tag
   with `TS8023`/`TS8026`, or with `TS2508` since `7.1.0-dev.20261015.1`. The signature is lost,
   so every invocation types the component as taking no arguments, blocks, or element. Fix:
-  ember-source 7.5.0-beta.1 or newer
+  ember-source 7.5.0 or newer
   ([emberjs/ember.js#21727](https://github.com/emberjs/ember.js/pull/21727)). On older
   ember-source, use a sibling declaration file (see
   [Declaration files](./README.md#declaration-files)).
