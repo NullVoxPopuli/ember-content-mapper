@@ -393,7 +393,12 @@ export function buildMappings(
 
   /**
    * Map a synthesized boilerplate segment back to the enclosing node's
-   * original range.
+   * original range, leaving holes around Glint's `__glintY__` declarations.
+   *
+   * `blankUnreadElementBindings` removes unread declarations before this
+   * runs. The hole is a second guard: if its scanner misses one, TypeScript
+   * suppresses the TS6133 in the unmapped hole, so `noUnusedLocals` costs at
+   * most a `glint2578` instead of failing the build.
    *
    * @param {number} virtualStart
    *   The start of the gap in the transformed text.
@@ -405,14 +410,40 @@ export function buildMappings(
    *   The length of the enclosing node's original range.
    */
   function pushGapMappings(virtualStart, virtualEnd, originalStart, originalLength) {
-    mappings.push([
-      virtualStart,
-      virtualEnd - virtualStart,
-      originalStart,
-      originalLength,
-      SpanMapKind.Atom,
-      SpanMapFeature.None,
-    ]);
+    const declaration = 'const __glintY__ =';
+    const binding = '__glintY__';
+    const text = transformed.slice(virtualStart, virtualEnd);
+
+    let cursor = virtualStart;
+    let index = text.indexOf(declaration);
+    while (index !== -1) {
+      const holeStart = virtualStart + index + 'const '.length;
+      const holeEnd = holeStart + binding.length;
+      if (holeStart > cursor) {
+        mappings.push([
+          cursor,
+          holeStart - cursor,
+          originalStart,
+          originalLength,
+          SpanMapKind.Atom,
+          SpanMapFeature.None,
+        ]);
+      }
+
+      cursor = holeEnd;
+      index = text.indexOf(declaration, index + declaration.length);
+    }
+
+    if (virtualEnd > cursor) {
+      mappings.push([
+        cursor,
+        virtualEnd - cursor,
+        originalStart,
+        originalLength,
+        SpanMapKind.Atom,
+        SpanMapFeature.None,
+      ]);
+    }
   }
 
   // Glint records incorrect `transformedStart` values for some synthesized

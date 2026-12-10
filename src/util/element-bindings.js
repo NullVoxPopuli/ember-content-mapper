@@ -33,14 +33,12 @@ function isIdentifierChar(char) {
  *   The start of the template's generated code.
  * @param {number} end
  *   The end of the template's generated code.
- * @returns {number[]}
- *   The offsets of the unread declarations.
+ * @param {number[]} unread
+ *   Receives the offsets of the unread declarations.
  */
-function findUnreadDeclarations(text, start, end) {
-  /** @type {{ declaration: number | undefined, read: boolean }[]} */
+function findUnreadDeclarations(text, start, end, unread) {
+  /** @type {{ declaration: number | undefined, read: boolean, substitution?: boolean }[]} */
   const frames = [{ declaration: undefined, read: false }];
-  /** @type {number[]} */
-  const unread = [];
 
   /** @param {{ declaration: number | undefined, read: boolean }} frame */
   function close(frame) {
@@ -49,13 +47,38 @@ function findUnreadDeclarations(text, start, end) {
     }
   }
 
+  /**
+   * @param {number} from
+   *   An offset inside a template literal's text.
+   * @returns {number}
+   *   The offset after the closing backtick, or after the `${` that opens a
+   *   substitution.
+   */
+  function skipTemplateText(from) {
+    let cursor = from;
+    while (cursor < end && text[cursor] !== '`') {
+      if (text[cursor] === '$' && text[cursor + 1] === '{') {
+        frames.push({ declaration: undefined, read: false, substitution: true });
+        return cursor + 2;
+      }
+      cursor += text[cursor] === '\\' ? 2 : 1;
+    }
+    return cursor + 1;
+  }
+
   let index = start;
   while (index < end) {
     const char = text[index];
 
-    // Template literals are skipped whole, `${...}` included: Glint never
-    // emits them, so a read inside a substitution cannot occur.
-    if (char === '"' || char === "'" || char === '`') {
+    // Glint emits a template literal for an attribute value such as
+    // `class="a {{b}}"`. A substitution is scanned as code, so a backtick in
+    // a string inside it does not end the literal.
+    if (char === '`') {
+      index = skipTemplateText(index + 1);
+      continue;
+    }
+
+    if (char === '"' || char === "'") {
       index++;
       while (index < end && text[index] !== char) {
         index += text[index] === '\\' ? 2 : 1;
@@ -83,10 +106,14 @@ function findUnreadDeclarations(text, start, end) {
     }
 
     if (char === '}') {
-      if (frames.length > 1) {
-        close(/** @type {(typeof frames)[number]} */ (frames.pop()));
-      }
       index++;
+      if (frames.length > 1) {
+        const frame = /** @type {(typeof frames)[number]} */ (frames.pop());
+        close(frame);
+        if (frame.substitution) {
+          index = skipTemplateText(index);
+        }
+      }
       continue;
     }
 
@@ -118,8 +145,6 @@ function findUnreadDeclarations(text, start, end) {
   for (const frame of frames) {
     close(frame);
   }
-
-  return unread;
 }
 
 /**
@@ -154,7 +179,7 @@ export function blankUnreadElementBindings(transformedModule) {
     const spanStart = virtualOffset;
     virtualOffset += span.transformedSource.length;
     if (span.glimmerAstMapping) {
-      unread.push(...findUnreadDeclarations(text, spanStart, virtualOffset));
+      findUnreadDeclarations(text, spanStart, virtualOffset, unread);
     }
   }
 
