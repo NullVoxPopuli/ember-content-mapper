@@ -24,7 +24,7 @@ __glintDSL__.applyTagAttributes(__glintY__, {
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
-const __glintY__ = __glintDSL__.emitElement("div");
+                   __glintDSL__.emitElement("div");
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
@@ -39,11 +39,11 @@ if (!(__glintRef__.args.isReadOnly)) {
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
-const __glintY__ = __glintDSL__.emitElement("div");
+                   __glintDSL__.emitElement("div");
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
-const __glintY__ = __glintDSL__.emitElement("div");
+                   __glintDSL__.emitElement("div");
 {
 const __glintY__ = __glintDSL__.emitComponent(__glintDSL__.resolve(__glintDSL__.Globals.each)(__glintRef__.args.items));
 {
@@ -51,11 +51,11 @@ const [allowedTeam] = __glintY__.blockParams["default"];
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
-const __glintY__ = __glintDSL__.emitElement("div");
+                   __glintDSL__.emitElement("div");
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
-const __glintY__ = __glintDSL__.emitElement("div");
+                   __glintDSL__.emitElement("div");
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.div);
 __glintDSL__.noop(__glintDSL__.elementTypes["div"]);
@@ -91,8 +91,7 @@ __glintRef__; __glintDSL__;
 - atom [236, 266) -> [142, 142) features=0 "static { ({} as typeof import(" <- ""
 - atom [266, 297) -> [152, 152) features=727039 "\"@glint/ember-tsc/-private/dsl\"" <- ""
 - atom [297, 417) -> [142, 142) features=0 ")).templateForBackingValue(this, function(__glintRef__, __glintDSL__: typeof im… <- ""
-- atom [417, 425) -> [155, 155) features=0 "{\nconst " <- ""
-- atom [435, 465) -> [155, 155) features=0 " = __glintDSL__.emitComponent(" <- ""
+- atom [417, 465) -> [155, 155) features=0 "{\nconst __glintY__ = __glintDSL__.emitComponent(" <- ""
 - atom [465, 486) -> [158, 161) features=0 "__glintDSL__.resolve(" <- "let"
 - atom [486, 507) -> [158, 161) features=0 "__glintDSL__.Globals." <- "let"
 - verbatim [507, 510) -> [158, 161) features=727039 "let"
@@ -117,8 +116,7 @@ __glintRef__; __glintDSL__;
 - verbatim [700, 703) -> [221, 224) features=529411 "div"
 - atom [703, 751) -> [220, 220) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [751, 754) -> [221, 224) features=66552 "div"
-- atom [754, 765) -> [220, 220) features=0 "\"]);\nconst " <- ""
-- atom [775, 811) -> [220, 220) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [754, 811) -> [220, 220) features=0 "\"]);\nconst __glintY__ = __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [811, 843) -> [253, 266) features=0 "__glintDSL__.applySplattributes(" <- "...attributes"
 - atom [843, 863) -> [253, 266) features=727039 "__glintRef__.element" <- "...attributes"
 - atom [863, 865) -> [253, 266) features=0 ", " <- "...attributes"
@@ -141,14 +139,12 @@ __glintRef__; __glintDSL__;
 - verbatim [1042, 1045) -> [273, 276) features=529411 "div"
 - atom [1045, 1093) -> [272, 272) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [1093, 1096) -> [273, 276) features=66552 "div"
-- atom [1096, 1107) -> [272, 272) features=0 "\"]);\nconst " <- ""
-- atom [1117, 1153) -> [272, 272) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [1096, 1153) -> [272, 272) features=0 "\"]);\n                   __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [1153, 1199) -> [283, 283) features=0 "{\n__glintDSL__.noop(__glintDSL__.elementTypes." <- ""
 - verbatim [1199, 1202) -> [284, 287) features=529411 "div"
 - atom [1202, 1250) -> [283, 283) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [1250, 1253) -> [284, 287) features=66552 "div"
-- atom [1253, 1264) -> [283, 283) features=0 "\"]);\nconst " <- ""
-- atom [1274, 1310) -> [283, 283) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [1253, 1310) -> [283, 283) features=0 "\"]);\nconst __glintY__ = __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [1310, 1342) -> [287, 287) features=0 "__glintDSL__.applyTagAttributes(" <- ""
 - atom [1342, 1352) -> [288, 288) features=0 "__glintY__" <- ""
 - atom [1352, 1356) -> [287, 287) features=0 ", {\n" <- ""
@@ -170,16 +166,13 @@ __glintRef__; __glintDSL__;
 - verbatim [1496, 1499) -> [378, 381) features=529411 "div"
 - atom [1499, 1547) -> [377, 377) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [1547, 1550) -> [378, 381) features=66552 "div"
-- atom [1550, 1561) -> [377, 377) features=0 "\"]);\nconst " <- ""
-- atom [1571, 1607) -> [377, 377) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [1550, 1607) -> [377, 377) features=0 "\"]);\n                   __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [1607, 1653) -> [388, 388) features=0 "{\n__glintDSL__.noop(__glintDSL__.elementTypes." <- ""
 - verbatim [1653, 1656) -> [389, 392) features=529411 "div"
 - atom [1656, 1704) -> [388, 388) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [1704, 1707) -> [389, 392) features=66552 "div"
-- atom [1707, 1718) -> [388, 388) features=0 "\"]);\nconst " <- ""
-- atom [1728, 1764) -> [388, 388) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
-- atom [1764, 1772) -> [400, 400) features=0 "{\nconst " <- ""
-- atom [1782, 1812) -> [400, 400) features=0 " = __glintDSL__.emitComponent(" <- ""
+- atom [1707, 1764) -> [388, 388) features=0 "\"]);\n                   __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [1764, 1812) -> [400, 400) features=0 "{\nconst __glintY__ = __glintDSL__.emitComponent(" <- ""
 - atom [1812, 1833) -> [403, 407) features=0 "__glintDSL__.resolve(" <- "each"
 - atom [1833, 1854) -> [403, 407) features=0 "__glintDSL__.Globals." <- "each"
 - verbatim [1854, 1858) -> [403, 407) features=727039 "each"
@@ -195,20 +188,17 @@ __glintRef__; __glintDSL__;
 - verbatim [1992, 1995) -> [442, 445) features=529411 "div"
 - atom [1995, 2043) -> [441, 441) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [2043, 2046) -> [442, 445) features=66552 "div"
-- atom [2046, 2057) -> [441, 441) features=0 "\"]);\nconst " <- ""
-- atom [2067, 2103) -> [441, 441) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [2046, 2103) -> [441, 441) features=0 "\"]);\n                   __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [2103, 2149) -> [455, 455) features=0 "{\n__glintDSL__.noop(__glintDSL__.elementTypes." <- ""
 - verbatim [2149, 2152) -> [456, 459) features=529411 "div"
 - atom [2152, 2200) -> [455, 455) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [2200, 2203) -> [456, 459) features=66552 "div"
-- atom [2203, 2214) -> [455, 455) features=0 "\"]);\nconst " <- ""
-- atom [2224, 2260) -> [455, 455) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [2203, 2260) -> [455, 455) features=0 "\"]);\n                   __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [2260, 2306) -> [470, 470) features=0 "{\n__glintDSL__.noop(__glintDSL__.elementTypes." <- ""
 - verbatim [2306, 2309) -> [471, 474) features=529411 "div"
 - atom [2309, 2357) -> [470, 470) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [2357, 2360) -> [471, 474) features=66552 "div"
-- atom [2360, 2371) -> [470, 470) features=0 "\"]);\nconst " <- ""
-- atom [2381, 2417) -> [470, 470) features=0 " = __glintDSL__.emitElement(\"div\");\n" <- ""
+- atom [2360, 2417) -> [470, 470) features=0 "\"]);\nconst __glintY__ = __glintDSL__.emitElement(\"div\");\n" <- ""
 - atom [2417, 2449) -> [474, 474) features=0 "__glintDSL__.applyTagAttributes(" <- ""
 - atom [2449, 2459) -> [475, 475) features=0 "__glintY__" <- ""
 - atom [2459, 2463) -> [474, 474) features=0 ", {\n" <- ""

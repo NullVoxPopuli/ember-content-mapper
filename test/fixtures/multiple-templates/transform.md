@@ -9,7 +9,7 @@ export const First: TOC<{ Args: { value: string } }> = ({} as typeof import("@gl
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.b);
 __glintDSL__.noop(__glintDSL__.elementTypes["b"]);
-const __glintY__ = __glintDSL__.emitElement("b");
+                   __glintDSL__.emitElement("b");
 __glintDSL__.emitContent(__glintDSL__.resolveOrReturn(__glintRef__.args.value)());
 }
 __glintRef__; __glintDSL__;
@@ -19,7 +19,7 @@ export const Second: TOC<{ Args: { count: number } }> = ({} as typeof import("@g
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.i);
 __glintDSL__.noop(__glintDSL__.elementTypes["i"]);
-const __glintY__ = __glintDSL__.emitElement("i");
+                   __glintDSL__.emitElement("i");
 __glintDSL__.emitContent(__glintDSL__.resolveOrReturn(__glintRef__.args.count)());
 }
 __glintRef__; __glintDSL__;
@@ -37,8 +37,7 @@ __glintRef__; __glintDSL__;
 - verbatim [411, 412) -> [129, 130) features=529411 "b"
 - atom [412, 460) -> [128, 128) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [460, 461) -> [129, 130) features=66552 "b"
-- atom [461, 472) -> [128, 128) features=0 "\"]);\nconst " <- ""
-- atom [482, 516) -> [128, 128) features=0 " = __glintDSL__.emitElement(\"b\");\n" <- ""
+- atom [461, 516) -> [128, 128) features=0 "\"]);\n                   __glintDSL__.emitElement(\"b\");\n" <- ""
 - atom [516, 541) -> [131, 131) features=0 "__glintDSL__.emitContent(" <- ""
 - atom [541, 570) -> [133, 133) features=0 "__glintDSL__.resolveOrReturn(" <- ""
 - atom [570, 588) -> [133, 133) features=0 "__glintRef__.args." <- ""
@@ -56,8 +55,7 @@ __glintRef__; __glintDSL__;
 - verbatim [892, 893) -> [230, 231) features=529411 "i"
 - atom [893, 941) -> [229, 229) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [941, 942) -> [230, 231) features=66552 "i"
-- atom [942, 953) -> [229, 229) features=0 "\"]);\nconst " <- ""
-- atom [963, 997) -> [229, 229) features=0 " = __glintDSL__.emitElement(\"i\");\n" <- ""
+- atom [942, 997) -> [229, 229) features=0 "\"]);\n                   __glintDSL__.emitElement(\"i\");\n" <- ""
 - atom [997, 1022) -> [232, 232) features=0 "__glintDSL__.emitContent(" <- ""
 - atom [1022, 1051) -> [234, 234) features=0 "__glintDSL__.resolveOrReturn(" <- ""
 - atom [1051, 1069) -> [234, 234) features=0 "__glintRef__.args." <- ""

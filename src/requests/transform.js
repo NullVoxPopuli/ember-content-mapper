@@ -10,6 +10,7 @@ import { rewriteModuleStandalone } from '@glint/ember-tsc/transform/standalone';
 
 import { SpanMapKind } from '../constants.js';
 import { buildDiagnosticDirectives } from '../util/directives.js';
+import { blankUnreadElementBindings } from '../util/element-bindings.js';
 import { buildMappings } from '../util/mappings.js';
 import { projects } from '../util/projects.js';
 import { prependReferences } from '../util/references.js';
@@ -116,10 +117,11 @@ export function transform(params) {
     );
   }
 
-  const { mappings, analysis } = buildMappings(transformedModule);
+  const text = blankUnreadElementBindings(transformedModule);
+  const { mappings, analysis } = buildMappings(transformedModule, text);
 
   /** @type {TransformResult} */
-  const result = { text: transformedModule.transformedContents, extension, mappings };
+  const result = { text, extension, mappings };
 
   // Glint's directives also suppress transform errors (e.g. a special-form
   // arity error under `{{! @glint-expect-error }}`), but TypeScript's

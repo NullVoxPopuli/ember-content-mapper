@@ -18,7 +18,7 @@ export default class Greeting extends Component<GreetingSignature> {
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.p);
 __glintDSL__.noop(__glintDSL__.elementTypes["p"]);
-const __glintY__ = __glintDSL__.emitElement("p");
+                   __glintDSL__.emitElement("p");
 __glintDSL__.emitContent(__glintDSL__.resolveOrReturn(__glintRef__.this.loud)());
 }
 __glintRef__; __glintDSL__;
@@ -37,8 +37,7 @@ __glintRef__; __glintDSL__;
 - verbatim [572, 573) -> [267, 268) features=529411 "p"
 - atom [573, 621) -> [266, 266) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [621, 622) -> [267, 268) features=66552 "p"
-- atom [622, 633) -> [266, 266) features=0 "\"]);\nconst " <- ""
-- atom [643, 677) -> [266, 266) features=0 " = __glintDSL__.emitElement(\"p\");\n" <- ""
+- atom [622, 677) -> [266, 266) features=0 "\"]);\n                   __glintDSL__.emitElement(\"p\");\n" <- ""
 - atom [677, 702) -> [276, 276) features=0 "__glintDSL__.emitContent(" <- ""
 - atom [702, 731) -> [278, 278) features=0 "__glintDSL__.resolveOrReturn(" <- ""
 - atom [731, 744) -> [278, 278) features=0 "__glintRef__." <- ""

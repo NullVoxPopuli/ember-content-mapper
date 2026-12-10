@@ -209,10 +209,16 @@ const YIELD_TO = /(?:^|\s)to=$/;
  *
  * @param {TransformedModule} transformedModule
  *   The module produced by Glint's `rewriteModule`.
+ * @param {string} [transformed]
+ *   The text the mapper emits, when it differs from the module's transformed
+ *   contents by same-length rewrites.
  * @returns {{ mappings: SpanMapping[], analysis: DirectiveAnalysis }}
  *   The flattened span mappings plus the directive analysis.
  */
-export function buildMappings(transformedModule) {
+export function buildMappings(
+  transformedModule,
+  transformed = transformedModule.transformedContents,
+) {
   /** @type {SpanMapping[]} */
   const mappings = [];
   /** @type {DirectiveAnalysis} */
@@ -230,7 +236,6 @@ export function buildMappings(transformedModule) {
    * @type {{ region: Region, untagged: Region[] }[]}
    */
   const ignoreScopes = [];
-  const transformed = transformedModule.transformedContents;
 
   /**
    * @param {CorrelatedSpan} span
@@ -385,13 +390,7 @@ export function buildMappings(transformedModule) {
 
   /**
    * Map a synthesized boilerplate segment back to the enclosing node's
-   * original range, leaving holes around Glint's `__glintY__` declarations.
-   *
-   * The transform declares `const __glintY__ = __glintDSL__.emitElement(...)`
-   * for every element, and the binding goes unused when the element has no
-   * attributes, modifiers, or blocks. TypeScript suppresses
-   * declared-but-not-used diagnostics only in unmapped regions, so mapping
-   * the declaration name would surface a TS6133 hint in editors.
+   * original range.
    *
    * @param {number} virtualStart
    *   The start of the gap in the transformed text.
@@ -403,40 +402,14 @@ export function buildMappings(transformedModule) {
    *   The length of the enclosing node's original range.
    */
   function pushGapMappings(virtualStart, virtualEnd, originalStart, originalLength) {
-    const declaration = 'const __glintY__ =';
-    const binding = '__glintY__';
-    const text = transformed.slice(virtualStart, virtualEnd);
-
-    let cursor = virtualStart;
-    let index = text.indexOf(declaration);
-    while (index !== -1) {
-      const holeStart = virtualStart + index + 'const '.length;
-      const holeEnd = holeStart + binding.length;
-      if (holeStart > cursor) {
-        mappings.push([
-          cursor,
-          holeStart - cursor,
-          originalStart,
-          originalLength,
-          SpanMapKind.Atom,
-          SpanMapFeature.None,
-        ]);
-      }
-
-      cursor = holeEnd;
-      index = text.indexOf(declaration, index + declaration.length);
-    }
-
-    if (virtualEnd > cursor) {
-      mappings.push([
-        cursor,
-        virtualEnd - cursor,
-        originalStart,
-        originalLength,
-        SpanMapKind.Atom,
-        SpanMapFeature.None,
-      ]);
-    }
+    mappings.push([
+      virtualStart,
+      virtualEnd - virtualStart,
+      originalStart,
+      originalLength,
+      SpanMapKind.Atom,
+      SpanMapFeature.None,
+    ]);
   }
 
   // Glint records incorrect `transformedStart` values for some synthesized

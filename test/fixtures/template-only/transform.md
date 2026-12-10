@@ -9,7 +9,7 @@ export default ({} as typeof import("@glint/ember-tsc/-private/dsl")).templateEx
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.h1);
 __glintDSL__.noop(__glintDSL__.elementTypes["h1"]);
-const __glintY__ = __glintDSL__.emitElement("h1");
+                   __glintDSL__.emitElement("h1");
 __glintDSL__.emitContent(__glintDSL__.resolveOrReturn(name)());
 }
 __glintRef__; __glintDSL__;
@@ -27,8 +27,7 @@ __glintRef__; __glintDSL__;
 - verbatim [334, 336) -> [37, 39) features=529411 "h1"
 - atom [336, 384) -> [36, 36) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [384, 386) -> [37, 39) features=66552 "h1"
-- atom [386, 397) -> [36, 36) features=0 "\"]);\nconst " <- ""
-- atom [407, 442) -> [36, 36) features=0 " = __glintDSL__.emitElement(\"h1\");\n" <- ""
+- atom [386, 442) -> [36, 36) features=0 "\"]);\n                   __glintDSL__.emitElement(\"h1\");\n" <- ""
 - atom [442, 467) -> [47, 47) features=0 "__glintDSL__.emitContent(" <- ""
 - atom [467, 496) -> [49, 53) features=0 "__glintDSL__.resolveOrReturn(" <- "name"
 - verbatim [496, 500) -> [49, 53) features=727039 "name"
