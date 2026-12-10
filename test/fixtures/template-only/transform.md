@@ -9,7 +9,7 @@ export default ({} as typeof import("@glint/ember-tsc/-private/dsl")).templateEx
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.h1);
 __glintDSL__.noop(__glintDSL__.elementTypes["h1"]);
-                   __glintDSL__.emitElement("h1");
+__glintDSL__.emitElement("h1");
 __glintDSL__.emitContent(__glintDSL__.resolveOrReturn(name)());
 }
 __glintRef__; __glintDSL__;
@@ -27,17 +27,17 @@ __glintRef__; __glintDSL__;
 - verbatim [334, 336) -> [37, 39) features=529411 "h1"
 - atom [336, 384) -> [36, 36) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [384, 386) -> [37, 39) features=66552 "h1"
-- atom [386, 442) -> [36, 36) features=0 "\"]);\n                   __glintDSL__.emitElement(\"h1\");\n" <- ""
-- atom [442, 467) -> [47, 47) features=0 "__glintDSL__.emitContent(" <- ""
-- atom [467, 496) -> [49, 53) features=0 "__glintDSL__.resolveOrReturn(" <- "name"
-- verbatim [496, 500) -> [49, 53) features=727039 "name"
-- atom [500, 501) -> [49, 53) features=0 ")" <- "name"
-- atom [501, 503) -> [47, 47) features=0 "()" <- ""
-- atom [503, 504) -> [47, 47) features=0 ")" <- ""
-- atom [504, 506) -> [36, 36) features=0 ";\n" <- ""
-- atom [506, 508) -> [36, 36) features=0 "}\n" <- ""
-- atom [508, 538) -> [23, 23) features=0 "__glintRef__; __glintDSL__;\n})" <- ""
-- verbatim [538, 539) -> [73, 74) features=all "\n"
+- atom [386, 423) -> [36, 36) features=0 "\"]);\n__glintDSL__.emitElement(\"h1\");\n" <- ""
+- atom [423, 448) -> [47, 47) features=0 "__glintDSL__.emitContent(" <- ""
+- atom [448, 477) -> [49, 53) features=0 "__glintDSL__.resolveOrReturn(" <- "name"
+- verbatim [477, 481) -> [49, 53) features=727039 "name"
+- atom [481, 482) -> [49, 53) features=0 ")" <- "name"
+- atom [482, 484) -> [47, 47) features=0 "()" <- ""
+- atom [484, 485) -> [47, 47) features=0 ")" <- ""
+- atom [485, 487) -> [36, 36) features=0 ";\n" <- ""
+- atom [487, 489) -> [36, 36) features=0 "}\n" <- ""
+- atom [489, 519) -> [23, 23) features=0 "__glintRef__; __glintDSL__;\n})" <- ""
+- verbatim [519, 520) -> [73, 74) features=all "\n"
 
 ## Diagnostic directives
 

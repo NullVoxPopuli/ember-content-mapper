@@ -1,4 +1,4 @@
-// Each template's generated code is scanned on its own span.
+// The same check in a `.gjs` file, with and without a read binding before it.
 export const First = <template>
   {{! @glint-expect-error: nothing errors here }}
   <div></div>
