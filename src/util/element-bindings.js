@@ -53,6 +53,8 @@ function findUnreadDeclarations(text, start, end) {
   while (index < end) {
     const char = text[index];
 
+    // Template literals are skipped whole, `${...}` included: Glint never
+    // emits them, so a read inside a substitution cannot occur.
     if (char === '"' || char === "'" || char === '`') {
       index++;
       while (index < end && text[index] !== char) {
@@ -97,6 +99,7 @@ function findUnreadDeclarations(text, start, end) {
       const declarationStart = index - 'const '.length;
       const frame = /** @type {(typeof frames)[number]} */ (frames.at(-1));
       if (text.startsWith(declaration, declarationStart)) {
+        close(frame);
         frame.declaration = declarationStart;
         frame.read = false;
       } else {

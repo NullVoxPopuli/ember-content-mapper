@@ -219,6 +219,9 @@ export function buildMappings(
   transformedModule,
   transformed = transformedModule.transformedContents,
 ) {
+  if (transformed.length !== transformedModule.transformedContents.length) {
+    throw new Error('buildMappings: rewritten text must keep the transformed length');
+  }
   /** @type {SpanMapping[]} */
   const mappings = [];
   /** @type {DirectiveAnalysis} */
