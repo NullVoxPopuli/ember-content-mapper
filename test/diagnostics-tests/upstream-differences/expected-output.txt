@@ -1,6 +1,10 @@
 diagnostics-tests/upstream-differences/src/curried-component-content.gts(5,28): error TS2345: Argument of type 'Invokable<(named?: PrebindArgs<{ a: string; b?: string | undefined; }, "a"> | undefined) => ComponentReturn<FlattenBlockParams<{}>, unknown>>' is not assignable to parameter of type 'ContentValue'.
 diagnostics-tests/upstream-differences/src/empty-body-close-tag.gts(7,43): error TS7053: Element implicitly has an 'any' type because expression of type '"default"' can't be used to index type 'Required<FlattenBlockParams<{}>>'.
   Property 'default' does not exist on type 'Required<FlattenBlockParams<{}>>'.
+diagnostics-tests/upstream-differences/src/empty-body-close-tag.gts(10,3): error TS7053: Element implicitly has an 'any' type because expression of type '"default"' can't be used to index type 'Required<FlattenBlockParams<{}>>'.
+  Property 'default' does not exist on type 'Required<FlattenBlockParams<{}>>'.
+diagnostics-tests/upstream-differences/src/empty-body-close-tag.gts(16,3): error TS7053: Element implicitly has an 'any' type because expression of type '"default"' can't be used to index type 'Required<FlattenBlockParams<{}>>'.
+  Property 'default' does not exist on type 'Required<FlattenBlockParams<{}>>'.
 diagnostics-tests/upstream-differences/src/expect-error-grouped-tag-parts.gts(7,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/upstream-differences/src/expect-error-grouped-tag-parts.gts(11,3): error glint2578: Unused '@glint-expect-error' directive.
 diagnostics-tests/upstream-differences/src/expect-error-grouped-tag-parts.gts(15,3): error glint2578: Unused '@glint-expect-error' directive.

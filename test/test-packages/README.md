@@ -68,9 +68,15 @@ template construct that produced it, so it reports what `ember-tsc` hides. TypeS
 transformed text reports the same two errors, so the checker version is not the cause. Each is
 a limitation of `@glint/template`'s types:
 
-- `empty-body-close-tag.gts`: `<NoBlocks></NoBlocks>` with nothing between the tags transforms
-  to a default block, `const [] = __glintY__.blockParams["default"]`, and the signature declares
-  no `Blocks`. `<NoBlocks />` transforms to no block. Workaround: self-close the element.
+- `empty-body-close-tag.gts`: a component tag with a close tag (`<NoBlocks></NoBlocks>`, a
+  body, or `as |x|`) transforms to a default block, `const [x] = __glintY__.blockParams["default"]`,
+  and the signature declares no `Blocks`. Glint maps the same access for a named block back to
+  the block name, so `<:foo>` reports
+  ([typed-ember/glint#1132](https://github.com/typed-ember/glint/issues/1132)). The implicit
+  default block has no name in the source, so Glint leaves the access unmapped. The diagnostic is
+  real: a component without a default block never renders the body. `<NoBlocks />` transforms to
+  no block. Fix: declare `Blocks: { default: [...] }` in the signature, or remove the body, or
+  self-close the element if the body is empty.
 - `curried-component-content.gts`: `{{component Comp a="hi"}}` in content position produces a
   curried `Invokable`, and `ContentValue` accepts only `ComponentReturn<{}, any>`. Ember renders
   it. Workaround: invoke the curried value, for example `{{#let (component Comp a="hi") as |C|}}<C />{{/let}}`.
