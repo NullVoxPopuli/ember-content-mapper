@@ -18,7 +18,7 @@ export default class Greeting extends Component<GreetingSignature> {
 {
 __glintDSL__.noop(__glintDSL__.elementTypes.p);
 __glintDSL__.noop(__glintDSL__.elementTypes["p"]);
-const __glintY__ = __glintDSL__.emitElement("p");
+__glintDSL__.emitElement("p");
 __glintDSL__.emitContent(__glintDSL__.resolveOrReturn(__glintRef__.this.loud)());
 }
 __glintRef__; __glintDSL__;
@@ -37,21 +37,20 @@ __glintRef__; __glintDSL__;
 - verbatim [572, 573) -> [267, 268) features=529411 "p"
 - atom [573, 621) -> [266, 266) features=0 ");\n__glintDSL__.noop(__glintDSL__.elementTypes[\"" <- ""
 - verbatim [621, 622) -> [267, 268) features=66552 "p"
-- atom [622, 633) -> [266, 266) features=0 "\"]);\nconst " <- ""
-- atom [643, 677) -> [266, 266) features=0 " = __glintDSL__.emitElement(\"p\");\n" <- ""
-- atom [677, 702) -> [276, 276) features=0 "__glintDSL__.emitContent(" <- ""
-- atom [702, 731) -> [278, 278) features=0 "__glintDSL__.resolveOrReturn(" <- ""
-- atom [731, 744) -> [278, 278) features=0 "__glintRef__." <- ""
-- verbatim [744, 748) -> [278, 282) features=727039 "this"
-- atom [748, 749) -> [278, 278) features=0 "." <- ""
-- verbatim [749, 753) -> [283, 287) features=727039 "loud"
-- atom [753, 754) -> [278, 278) features=0 ")" <- ""
-- atom [754, 756) -> [276, 276) features=0 "()" <- ""
-- atom [756, 757) -> [276, 276) features=0 ")" <- ""
-- atom [757, 759) -> [266, 266) features=0 ";\n" <- ""
-- atom [759, 761) -> [266, 266) features=0 "}\n" <- ""
-- atom [761, 793) -> [251, 251) features=0 "__glintRef__; __glintDSL__;\n}) }" <- ""
-- verbatim [793, 796) -> [308, 311) features=all "\n}\n"
+- atom [622, 658) -> [266, 266) features=0 "\"]);\n__glintDSL__.emitElement(\"p\");\n" <- ""
+- atom [658, 683) -> [276, 276) features=0 "__glintDSL__.emitContent(" <- ""
+- atom [683, 712) -> [278, 278) features=0 "__glintDSL__.resolveOrReturn(" <- ""
+- atom [712, 725) -> [278, 278) features=0 "__glintRef__." <- ""
+- verbatim [725, 729) -> [278, 282) features=727039 "this"
+- atom [729, 730) -> [278, 278) features=0 "." <- ""
+- verbatim [730, 734) -> [283, 287) features=727039 "loud"
+- atom [734, 735) -> [278, 278) features=0 ")" <- ""
+- atom [735, 737) -> [276, 276) features=0 "()" <- ""
+- atom [737, 738) -> [276, 276) features=0 ")" <- ""
+- atom [738, 740) -> [266, 266) features=0 ";\n" <- ""
+- atom [740, 742) -> [266, 266) features=0 "}\n" <- ""
+- atom [742, 774) -> [251, 251) features=0 "__glintRef__; __glintDSL__;\n}) }" <- ""
+- verbatim [774, 777) -> [308, 311) features=all "\n}\n"
 
 ## Diagnostic directives
 

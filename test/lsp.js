@@ -106,6 +106,20 @@ test('pull diagnostics map to the template position', async () => {
   });
 });
 
+test('pull diagnostics report no unused element bindings', async () => {
+  // Glint declares `__glintY__` for an element only if generated code reads
+  // it. An unread binding would surface as an unused-variable hint over the
+  // whole element.
+  const text = '<template><div></div><div class="a"></div></template>\n';
+  const { uri } = client.open(file('app/templates/application.gts'), text);
+  const result = await client.connection.sendRequest(DocumentDiagnosticRequest.type, {
+    textDocument: { uri },
+  });
+
+  assert.ok(result.kind === 'full');
+  assert.deepEqual(result.items, []);
+});
+
 test('rename from a template edits only verbatim template text', async () => {
   const { uri, text } = client.open(file('app/templates/application.gts'));
   const position = positionOf(text, '<Counter @initial', 1);
