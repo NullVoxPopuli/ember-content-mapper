@@ -1,18 +1,18 @@
 {
   "solution": {
     "ember-content-mapper": {
-      "impact": "minor",
-      "oldVersion": "0.4.1",
-      "newVersion": "0.5.0",
+      "impact": "patch",
+      "oldVersion": "0.5.0",
+      "newVersion": "0.5.1",
       "tagName": "latest",
       "constraints": [
         {
-          "impact": "minor",
-          "reason": "Appears in changelog section :rocket: Enhancement"
+          "impact": "patch",
+          "reason": "Appears in changelog section :bug: Bug Fix"
         }
       ],
       "pkgJSONPath": "./package.json"
     }
   },
-  "description": "## Release (2026-12-04)\n\n* ember-content-mapper 0.5.0 (minor)\n\n#### :rocket: Enhancement\n* `ember-content-mapper`\n  * [#50](https://github.com/NullVoxPopuli/ember-content-mapper/pull/50) Declare .gts and .gjs as default extensions in package.json ([@colinhacks](https://github.com/colinhacks))\n\n#### Committers: 1\n- Colin McDonnell ([@colinhacks](https://github.com/colinhacks))\n"
+  "description": "## Release (2026-12-10)\n\n* ember-content-mapper 0.5.1 (patch)\n\n#### :bug: Bug Fix\n* `ember-content-mapper`\n  * [#52](https://github.com/NullVoxPopuli/ember-content-mapper/pull/52) Limit @glint-expect-error and @glint-ignore to the next line of a multi-line node ([@donaldsonjulia](https://github.com/donaldsonjulia))\n\n#### Committers: 1\n- Julia Donaldson ([@donaldsonjulia](https://github.com/donaldsonjulia))\n"
 }
