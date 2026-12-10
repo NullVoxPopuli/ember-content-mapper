@@ -107,10 +107,9 @@ test('pull diagnostics map to the template position', async () => {
 });
 
 test('pull diagnostics report no unused element bindings', async () => {
-  // Glint binds every element to `__glintY__` and reads it only for
-  // attributes, modifiers and block params. An unread binding is blanked,
-  // and the unmapped hole around its name hides the hint if the scanner
-  // misses one, so this guards the hole, not the scanner.
+  // Glint declares `__glintY__` for an element only if generated code reads
+  // it. An unread binding would surface as an unused-variable hint over the
+  // whole element.
   const text = '<template><div></div><div class="a"></div></template>\n';
   const { uri } = client.open(file('app/templates/application.gts'), text);
   const result = await client.connection.sendRequest(DocumentDiagnosticRequest.type, {
